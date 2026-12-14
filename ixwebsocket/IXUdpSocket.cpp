@@ -8,7 +8,6 @@
 
 #include "IXNetSystem.h"
 #include <cstring>
-#include <sstream>
 
 namespace ix
 {

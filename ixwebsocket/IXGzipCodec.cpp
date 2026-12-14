@@ -8,7 +8,7 @@
 
 #include "IXBench.h"
 #include <array>
-#include <string.h>
+#include <cstring>
 
 #ifdef IXWEBSOCKET_USE_ZLIB
 #include <zlib.h>

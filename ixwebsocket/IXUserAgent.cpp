@@ -7,7 +7,6 @@
 #include "IXUserAgent.h"
 
 #include "IXWebSocketVersion.h"
-#include <sstream>
 #ifdef IXWEBSOCKET_USE_ZLIB
 #include <zlib.h>
 #endif
@@ -58,34 +57,30 @@ namespace ix
 {
     std::string userAgent()
     {
-        std::stringstream ss;
-
+        std::string ss;
         // IXWebSocket Version
-        ss << "ixwebsocket/" << IX_WEBSOCKET_VERSION;
-
+        ss += "ixwebsocket/" + std::string(IX_WEBSOCKET_VERSION);
         // Platform
-        ss << " " << PLATFORM_NAME;
-
+        ss += " " + std::string(PLATFORM_NAME);
         // TLS
 #ifdef IXWEBSOCKET_USE_TLS
 #ifdef IXWEBSOCKET_USE_MBED_TLS
-        ss << " ssl/mbedtls " << MBEDTLS_VERSION_STRING;
+        ss += " ssl/mbedtls " + std::string(MBEDTLS_VERSION_STRING);
 #elif defined(IXWEBSOCKET_USE_OPEN_SSL)
-        ss << " ssl/OpenSSL " << OPENSSL_VERSION_TEXT;
+        ss += " ssl/OpenSSL " + std::string(OPENSSL_VERSION_TEXT);
 #elif defined(IXWEBSOCKET_USE_NETWORK_FRAMEWORK)
-        ss << " ssl/Network.framework";
+        ss += " ssl/Network.framework";
 #elif __APPLE__
-        ss << " ssl/SecureTransport";
+        ss += " ssl/SecureTransport";
 #endif
 #else
-        ss << " nossl";
+        ss += " nossl";
 #endif
 
 #ifdef IXWEBSOCKET_USE_ZLIB
         // Zlib version
-        ss << " zlib " << ZLIB_VERSION;
+        ss += " zlib " + std::string(ZLIB_VERSION);
 #endif
-
-        return ss.str();
+        return ss;
     }
 } // namespace ix

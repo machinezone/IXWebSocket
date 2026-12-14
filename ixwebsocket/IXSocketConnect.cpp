@@ -12,7 +12,7 @@
 #include "IXSocket.h"
 #include "IXUniquePtr.h"
 #include <fcntl.h>
-#include <string.h>
+#include <cstring>
 #include <sys/types.h>
 #include <system_error>
 

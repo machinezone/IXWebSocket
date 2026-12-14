@@ -11,7 +11,7 @@
 #include "IXUrlParser.h"
 #include "IXUserAgent.h"
 #include "IXWebSocketHttpHeaders.h"
-#include <assert.h>
+#include <cassert>
 #include <cstdint>
 #include <cstring>
 #include <iomanip>
