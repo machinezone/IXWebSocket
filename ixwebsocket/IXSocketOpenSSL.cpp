@@ -14,7 +14,7 @@
 #include "IXUniquePtr.h"
 #include <cassert>
 #include <climits>
-#include <errno.h>
+#include <cerrno>
 #include <fstream>
 #include <memory>
 #include <openssl/pem.h>

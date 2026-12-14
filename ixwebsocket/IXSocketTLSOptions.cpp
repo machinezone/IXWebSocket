@@ -5,10 +5,7 @@
  */
 
 #include "IXSocketTLSOptions.h"
-
-#include <assert.h>
 #include <fstream>
-#include <sstream>
 
 namespace ix
 {
@@ -93,15 +90,13 @@ namespace ix
 
     std::string SocketTLSOptions::getDescription() const
     {
-        std::ostringstream oss;
-        oss << "TLS Options:" << std::endl;
-        oss << "  certFile = " << (isUsingInMemoryCert() ? "<in-memory PEM>" : certFile)
-            << std::endl;
-        oss << "  keyFile  = " << (isUsingInMemoryKey() ? "<in-memory PEM>" : keyFile) << std::endl;
-        oss << "  keyLogFile = " << keyLogFile << std::endl;
-        oss << "  caFile   = " << (isUsingInMemoryCAs() ? "<in-memory PEM>" : caFile) << std::endl;
-        oss << "  ciphers  = " << ciphers << std::endl;
-        oss << "  tls      = " << tls << std::endl;
-        return oss.str();
+        std::string oss{"TLS Options:\n"};
+        oss += "  certFile = " + (isUsingInMemoryCert() ? "<in-memory PEM>" : certFile) +'\n';
+        oss += "  keyFile  = " + (isUsingInMemoryKey() ? "<in-memory PEM>" : keyFile) +'\n';
+        oss += "  keyLogFile = " + keyLogFile +'\n';
+        oss += "  caFile   = " + (isUsingInMemoryCAs() ? "<in-memory PEM>" : caFile) +'\n';
+        oss += "  ciphers  = " + ciphers +'\n';
+        oss += "  tls      = " + tls +'\n';
+        return oss;
     }
 } // namespace ix

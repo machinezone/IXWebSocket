@@ -8,7 +8,7 @@
 #include "IXSocketTLSOptions.h"
 #include <cstdint>
 #include <map>
-#include <stddef.h>
+#include <cstddef>
 #include <string>
 
 namespace ix

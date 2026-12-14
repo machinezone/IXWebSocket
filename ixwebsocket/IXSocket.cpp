@@ -13,11 +13,11 @@
 #include "IXSocks5.h"
 #include <algorithm>
 #include <array>
-#include <assert.h>
+#include <cassert>
 #include <fcntl.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <sys/types.h>
 #include <vector>
 

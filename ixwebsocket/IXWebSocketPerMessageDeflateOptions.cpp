@@ -124,31 +124,28 @@ namespace ix
 
     std::string WebSocketPerMessageDeflateOptions::generateHeader()
     {
+        std::string ss;
 #ifdef IXWEBSOCKET_USE_ZLIB
-        std::stringstream ss;
-        ss << "Sec-WebSocket-Extensions: permessage-deflate";
+        ss={"Sec-WebSocket-Extensions: permessage-deflate"};
 
         if (_clientNoContextTakeover)
         {
-            ss << "; client_no_context_takeover";
+            ss += "; client_no_context_takeover";
         }
         if (_serverNoContextTakeover)
         {
-            ss << "; server_no_context_takeover";
+            ss += "; server_no_context_takeover";
         }
 
         if (_sendClientServerMaxWindowBits)
         {
-            ss << "; server_max_window_bits=" << static_cast<int>(_serverMaxWindowBits);
-            ss << "; client_max_window_bits=" << static_cast<int>(_clientMaxWindowBits);
+            ss += "; server_max_window_bits=" + std::to_string(static_cast<int>(_serverMaxWindowBits));
+            ss += "; client_max_window_bits=" + std::to_string(static_cast<int>(_clientMaxWindowBits));
         }
 
-        ss << "\r\n";
-
-        return ss.str();
-#else
-        return std::string();
+        ss += "\r\n";
 #endif
+        return ss;
     }
 
     bool WebSocketPerMessageDeflateOptions::enabled() const

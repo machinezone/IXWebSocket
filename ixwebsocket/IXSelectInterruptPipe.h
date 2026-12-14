@@ -9,7 +9,6 @@
 #include "IXSelectInterrupt.h"
 #include <cstdint>
 #include <mutex>
-#include <stdint.h>
 #include <string>
 
 namespace ix

@@ -17,7 +17,6 @@
 #include <iostream>
 #include <random>
 #include <set>
-#include <sstream>
 
 namespace ix
 {
@@ -68,22 +67,22 @@ namespace ix
                                                               const std::string& reason,
                                                               const std::string& extraHeaders)
     {
-        std::stringstream ss;
-        ss << "HTTP/1.1 ";
-        ss << code;
-        ss << " ";
-        ss << reason;
-        ss << "\r\n";
-        ss << "Server: " << userAgent() << "\r\n";
-        ss << extraHeaders;
-        ss << "\r\n";
+        std::string ss;
+        ss += "HTTP/1.1 ";
+        ss += std::to_string(code);
+        ss += " ";
+        ss += reason;
+        ss += "\r\n";
+        ss += "Server: " + userAgent() + "\r\n";
+        ss += extraHeaders;
+        ss += "\r\n";
 
         // Socket write can only be cancelled through a timeout here, not manually.
         static std::atomic<bool> requestInitCancellation(false);
         auto isCancellationRequested =
             makeCancellationRequestWithTimeout(1, requestInitCancellation);
 
-        if (!_socket->writeBytes(ss.str(), isCancellationRequested))
+        if (!_socket->writeBytes(ss, isCancellationRequested))
         {
             return WebSocketInitResult(false, 500, "Timed out while sending error response");
         }
@@ -110,9 +109,7 @@ namespace ix
         std::string errMsg;
         if (!alreadyConnected && !_socket->connect(host, port, errMsg, isCancellationRequested))
         {
-            std::stringstream ss;
-            ss << "Unable to connect to " << host << " on port " << port << ", error: " << errMsg;
-            return WebSocketInitResult(false, 0, ss.str());
+            return WebSocketInitResult(false, 0, "Unable to connect to "+host+" on port "+std::to_string(port)+", error: "+errMsg);
         }
 
         // Generate a random 16 bytes string and base64 encode it.
@@ -124,16 +121,16 @@ namespace ix
         bool isIPv6Host = host.find(':') != std::string::npos;
         std::string bracketedHost = isIPv6Host ? "[" + host + "]" : host;
 
-        std::stringstream ss;
-        ss << "GET " << path << " HTTP/1.1\r\n";
+        std::string ss;
+        ss += "GET " + path + " HTTP/1.1\r\n";
         if (extraHeaders.find("Host") == extraHeaders.end())
         {
-            ss << "Host: " << bracketedHost << ":" << port << "\r\n";
+            ss += "Host: " + bracketedHost + ":" + std::to_string(port) + "\r\n";
         }
-        ss << "Upgrade: websocket\r\n";
-        ss << "Connection: Upgrade\r\n";
-        ss << "Sec-WebSocket-Version: 13\r\n";
-        ss << "Sec-WebSocket-Key: " << secWebSocketKey << "\r\n";
+        ss += "Upgrade: websocket\r\n";
+        ss += "Connection: Upgrade\r\n";
+        ss += "Sec-WebSocket-Version: 13\r\n";
+        ss += "Sec-WebSocket-Key: " + secWebSocketKey + "\r\n";
 
         const std::set<std::string, CaseInsensitiveLess> disabled(disabledDefaultHeaders.begin(),
                                                                   disabledDefaultHeaders.end());
@@ -142,28 +139,28 @@ namespace ix
         if (extraHeaders.find("User-Agent") == extraHeaders.end() &&
             disabled.count("User-Agent") == 0)
         {
-            ss << "User-Agent: " << userAgent() << "\r\n";
+            ss += "User-Agent: " + userAgent() + "\r\n";
         }
 
         // Set an origin header if missing
         if (extraHeaders.find("Origin") == extraHeaders.end() && disabled.count("Origin") == 0)
         {
-            ss << "Origin: " << protocol << "://" << bracketedHost << ":" << port << "\r\n";
+            ss += "Origin: " + protocol + "://" + bracketedHost + ":" + std::to_string(port) + "\r\n";
         }
 
         for (auto& it : extraHeaders)
         {
-            ss << it.first << ": " << it.second << "\r\n";
+            ss += it.first + ": " + it.second + "\r\n";
         }
 
         if (_enablePerMessageDeflate)
         {
-            ss << _perMessageDeflateOptions.generateHeader();
+            ss += _perMessageDeflateOptions.generateHeader();
         }
 
-        ss << "\r\n";
+        ss += "\r\n";
 
-        if (!_socket->writeBytes(ss.str(), isCancellationRequested))
+        if (!_socket->writeBytes(ss, isCancellationRequested))
         {
             return WebSocketInitResult(
                 false, 0, std::string("Failed sending GET request to ") + url);
@@ -194,11 +191,11 @@ namespace ix
         // HTTP/1.0 is too old.
         if (httpVersion != "HTTP/1.1")
         {
-            std::ostringstream oss;
-            oss << "Expecting HTTP/1.1, got " << httpVersion << ". "
-                << "Rejecting connection to " << url << ", status: " << status
-                << ", HTTP Status line: " << line;
-            return WebSocketInitResult(false, status, oss.str());
+            std::string oss;
+            oss += "Expecting HTTP/1.1, got " + httpVersion + ". "
+                + "Rejecting connection to " + url + ", status: " + std::to_string(status)
+                + ", HTTP Status line: " + line;
+            return WebSocketInitResult(false, status, oss);
         }
 
         auto result = parseHttpHeaders(_socket, isCancellationRequested);
@@ -214,18 +211,16 @@ namespace ix
         // a redirection (like 301)
         if (status != 101)
         {
-            std::ostringstream oss;
-            oss << "Expecting status 101 (Switching Protocol), got " << status
-                << " status connecting to " << url << ", HTTP Status line: " << line;
+            std::string oss= "Expecting status 101 (Switching Protocol), got " + std::to_string(status)
+                + " status connecting to " + url + ", HTTP Status line: " + line;
 
-            return WebSocketInitResult(false, status, oss.str(), headers, path);
+            return WebSocketInitResult(false, status, oss, headers, path);
         }
 
         // Check the presence of the connection field
         if (headers.find("connection") == headers.end())
         {
-            std::string errorMsg("Missing connection value");
-            return WebSocketInitResult(false, status, errorMsg);
+            return WebSocketInitResult(false, status, "Missing connection value");
         }
 
         // Check the value of the connection field
@@ -236,9 +231,7 @@ namespace ix
         //
         if (!hasHttpHeaderToken(headers, "Connection", "Upgrade"))
         {
-            std::ostringstream oss;
-            oss << "Invalid connection value: " << headers["connection"];
-            return WebSocketInitResult(false, status, oss.str());
+            return WebSocketInitResult(false, status, "Invalid connection value: "+headers["connection"]);
         }
 
         char output[29] = {};
@@ -363,18 +356,13 @@ namespace ix
         }
 
         {
-            std::stringstream ss;
-            ss << headers["sec-websocket-version"];
-            int version;
-            ss >> version;
-
-            if (version != 13)
+            if (headers["sec-websocket-version"] != "13")
             {
                 // Tell the client which version is supported (RFC 6455 section 4.2.2)
                 return sendErrorResponse(426,
                                          "Invalid Sec-WebSocket-Version, "
                                          "need 13, got " +
-                                             ss.str(),
+                                             headers["sec-websocket-version"],
                                          "Sec-WebSocket-Version: 13\r\n");
             }
         }
@@ -382,12 +370,12 @@ namespace ix
         char output[29] = {};
         WebSocketHandshakeKeyGen::generate(headers["sec-websocket-key"], output);
 
-        std::stringstream ss;
-        ss << "HTTP/1.1 101 Switching Protocols\r\n";
-        ss << "Sec-WebSocket-Accept: " << std::string(output) << "\r\n";
-        ss << "Upgrade: websocket\r\n";
-        ss << "Connection: Upgrade\r\n";
-        ss << "Server: " << userAgent() << "\r\n";
+        std::string ss;
+        ss += "HTTP/1.1 101 Switching Protocols\r\n";
+        ss += "Sec-WebSocket-Accept: " + std::string(output) + "\r\n";
+        ss += "Upgrade: websocket\r\n";
+        ss += "Connection: Upgrade\r\n";
+        ss += "Server: " + userAgent() + "\r\n";
 
         // Parse the client headers. Does it support deflate ?
         std::string header = headers["sec-websocket-extensions"];
@@ -403,12 +391,12 @@ namespace ix
                 return WebSocketInitResult(
                     false, 0, "Failed to initialize per message deflate engine");
             }
-            ss << webSocketPerMessageDeflateOptions.generateHeader();
+            ss += webSocketPerMessageDeflateOptions.generateHeader();
         }
 
-        ss << "\r\n";
+        ss += "\r\n";
 
-        if (!_socket->writeBytes(ss.str(), isCancellationRequested))
+        if (!_socket->writeBytes(ss, isCancellationRequested))
         {
             return WebSocketInitResult(
                 false, 0, std::string("Failed sending response to remote end"));
