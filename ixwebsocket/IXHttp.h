@@ -7,6 +7,7 @@
 #pragma once
 
 #include "IXProgressCallback.h"
+#include "IXWebSocketExport.h"
 #include "IXWebSocketHttpHeaders.h"
 #include <atomic>
 #include <cstddef>
@@ -132,8 +133,13 @@ namespace ix
     class Http
     {
     public:
+        IXWEBSOCKET_EXPORT const static uint64_t kDefaultMaxDecompressedBodySize;
+
         static std::tuple<bool, std::string, HttpRequestPtr> parseRequest(
-            std::unique_ptr<Socket>& socket, int timeoutSecs);
+            std::unique_ptr<Socket>& socket,
+            int timeoutSecs,
+            uint64_t maxDecompressedBodySize = kDefaultMaxDecompressedBodySize,
+            bool* bodyLimitExceeded = nullptr);
         static bool sendResponse(HttpResponsePtr response,
                                  std::unique_ptr<Socket>& socket,
                                  bool closeConnection = false);

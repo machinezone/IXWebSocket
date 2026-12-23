@@ -39,6 +39,11 @@ namespace ix
         // Configure before starting the server. An empty root selects the current directory.
         void setDocumentRoot(const std::string& documentRoot);
 
+        // Maximum decompressed size in bytes for gzip HTTP request bodies.
+        // Configure before starting the server; 0 means unlimited.
+        void setMaxDecompressedBodySize(uint64_t bytes);
+        uint64_t getMaxDecompressedBodySize() const;
+
         void makeRedirectServer(const std::string& redirectUrl);
 
         void makeDebugServer();
@@ -52,6 +57,7 @@ namespace ix
 
         IXWEBSOCKET_EXPORT const static int kDefaultTimeoutSecs;
         int _timeoutSecs;
+        uint64_t _maxDecompressedBodySize = Http::kDefaultMaxDecompressedBodySize;
 
         // Methods
         virtual void handleConnection(std::unique_ptr<Socket>,

@@ -6,10 +6,14 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 
 namespace ix
 {
     std::string gzipCompress(const std::string& str);
-    bool gzipDecompress(const std::string& in, std::string& out);
+    bool gzipDecompress(const std::string& in,
+                        std::string& out,
+                        uint64_t maxOutputSize = 0,
+                        bool* limitExceeded = nullptr);
 } // namespace ix
