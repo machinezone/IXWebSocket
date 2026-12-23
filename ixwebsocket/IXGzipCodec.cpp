@@ -72,11 +72,19 @@ namespace ix
     }
 #endif
 
-    bool gzipDecompress(const std::string& in, std::string& out)
+    bool gzipDecompress(const std::string& in,
+                        std::string& out,
+                        uint64_t maxOutputSize,
+                        bool* limitExceeded)
     {
+        if (limitExceeded)
+        {
+            *limitExceeded = false;
+        }
 #ifndef IXWEBSOCKET_USE_ZLIB
         (void) in;
         (void) out;
+        (void) maxOutputSize;
         return false;
 #else
         z_stream inflateState;
@@ -98,6 +106,8 @@ namespace ix
 
         const int kBufferSize = 1 << 14;
         std::array<unsigned char, kBufferSize> compressBuffer;
+        const size_t initialSize = out.size();
+        uint64_t totalProduced = 0;
 
         int ret;
         do
@@ -110,11 +120,24 @@ namespace ix
             if (ret != Z_OK && ret != Z_STREAM_END)
             {
                 inflateEnd(&inflateState);
+                out.resize(initialSize);
                 return false;
             }
 
-            out.append(reinterpret_cast<char*>(&compressBuffer.front()),
-                       kBufferSize - inflateState.avail_out);
+            const size_t produced = kBufferSize - inflateState.avail_out;
+            if (maxOutputSize && produced > maxOutputSize - totalProduced)
+            {
+                if (limitExceeded)
+                {
+                    *limitExceeded = true;
+                }
+                inflateEnd(&inflateState);
+                out.resize(initialSize);
+                return false;
+            }
+
+            out.append(reinterpret_cast<char*>(&compressBuffer.front()), produced);
+            totalProduced += produced;
         } while (ret != Z_STREAM_END);
 
         inflateEnd(&inflateState);

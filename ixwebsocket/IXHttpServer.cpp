@@ -178,10 +178,22 @@ namespace ix
         _documentRoot = documentRoot.empty() ? "." : documentRoot;
     }
 
+    void HttpServer::setMaxDecompressedBodySize(uint64_t bytes)
+    {
+        _maxDecompressedBodySize = bytes;
+    }
+
+    uint64_t HttpServer::getMaxDecompressedBodySize() const
+    {
+        return _maxDecompressedBodySize;
+    }
+
     void HttpServer::handleConnection(std::unique_ptr<Socket> socket,
                                       std::shared_ptr<ConnectionState> connectionState)
     {
-        auto ret = Http::parseRequest(socket, _timeoutSecs);
+        bool bodyLimitExceeded = false;
+        auto ret = Http::parseRequest(
+            socket, _timeoutSecs, _maxDecompressedBodySize, &bodyLimitExceeded);
         // FIXME: handle errors in parseRequest
 
         if (std::get<0>(ret))
@@ -203,6 +215,18 @@ namespace ix
                 {
                     logError("Cannot send response");
                 }
+            }
+        }
+        else if (bodyLimitExceeded)
+        {
+            auto response = std::make_shared<HttpResponse>(413,
+                                                           "Payload Too Large",
+                                                           HttpErrorCode::Ok,
+                                                           WebSocketHttpHeaders(),
+                                                           std::string());
+            if (!Http::sendResponse(response, socket, true))
+            {
+                logError("Cannot send response");
             }
         }
         connectionState->setTerminated();

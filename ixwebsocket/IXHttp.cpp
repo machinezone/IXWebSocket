@@ -14,6 +14,8 @@
 
 namespace ix
 {
+    const uint64_t Http::kDefaultMaxDecompressedBodySize(16 * 1024 * 1024);
+
     std::string Http::trim(const std::string& str)
     {
         std::string out;
@@ -94,8 +96,15 @@ namespace ix
     }
 
     std::tuple<bool, std::string, HttpRequestPtr> Http::parseRequest(
-        std::unique_ptr<Socket>& socket, int timeoutSecs)
+        std::unique_ptr<Socket>& socket,
+        int timeoutSecs,
+        uint64_t maxDecompressedBodySize,
+        bool* bodyLimitExceeded)
     {
+        if (bodyLimitExceeded)
+        {
+            *bodyLimitExceeded = false;
+        }
         HttpRequestPtr httpRequest;
 
         std::atomic<bool> requestInitCancellation(false);
@@ -175,13 +184,27 @@ namespace ix
         {
 #ifdef IXWEBSOCKET_USE_ZLIB
             std::string decompressedPayload;
-            if (!gzipDecompress(body, decompressedPayload))
+            bool limitExceeded = false;
+            if (!gzipDecompress(
+                    body, decompressedPayload, maxDecompressedBodySize, &limitExceeded))
             {
+                if (limitExceeded)
+                {
+                    if (bodyLimitExceeded)
+                    {
+                        *bodyLimitExceeded = true;
+                    }
+                    return std::make_tuple(
+                        false,
+                        std::string("Decompressed HTTP request body exceeds maximum allowed size"),
+                        httpRequest);
+                }
                 return std::make_tuple(
                     false, std::string("Error during gzip decompression of the body"), httpRequest);
             }
-            body = decompressedPayload;
+            body = std::move(decompressedPayload);
 #else
+            (void) maxDecompressedBodySize;
             std::string errorMsg("ixwebsocket was not compiled with gzip support on");
             return std::make_tuple(false, errorMsg, httpRequest);
 #endif

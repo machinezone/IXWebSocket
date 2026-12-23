@@ -9,6 +9,7 @@
 #include <clocale>
 #include <cstring>
 #include <iostream>
+#include <ixwebsocket/IXGzipCodec.h>
 #include <ixwebsocket/IXHttp.h>
 #include <ixwebsocket/IXHttpClient.h>
 #include <ixwebsocket/IXSocket.h>
@@ -190,3 +191,48 @@ TEST_CASE("One-shot HTTP responses advertise close without mutating shared respo
           "HTTP/1.1 200 OK\r\nContent-Length: 3\r\nConnection: close\r\n\r\nabc");
     CHECK(response->headers.at("Connection") == "keep-alive");
 }
+
+#ifdef IXWEBSOCKET_USE_ZLIB
+TEST_CASE("HTTP requests bound gzip decompressed body size", "[http][gzip]")
+{
+    const std::string payload(1024 * 1024, '\0');
+    const std::string compressed = ix::gzipCompress(payload);
+    REQUIRE(compressed.size() < 4096);
+
+    const std::string rawRequest = "POST / HTTP/1.1\r\n"
+                                   "Host: 127.0.0.1\r\n"
+                                   "Content-Encoding: gzip\r\n"
+                                   "Content-Length: " +
+                                   std::to_string(compressed.size()) + "\r\n\r\n" + compressed;
+
+    SECTION("Rejects gzip body exceeding maxDecompressedBodySize")
+    {
+        std::unique_ptr<ix::Socket> socket(new HttpMemorySocket(rawRequest));
+        bool bodyLimitExceeded = false;
+        auto result = ix::Http::parseRequest(socket, 1, 65536, &bodyLimitExceeded);
+        CHECK_FALSE(std::get<0>(result));
+        CHECK(bodyLimitExceeded);
+        CHECK_FALSE(std::get<1>(result).empty());
+    }
+
+    SECTION("Accepts gzip body within maxDecompressedBodySize")
+    {
+        std::unique_ptr<ix::Socket> socket(new HttpMemorySocket(rawRequest));
+        bool bodyLimitExceeded = true;
+        auto result = ix::Http::parseRequest(socket, 1, payload.size(), &bodyLimitExceeded);
+        REQUIRE(std::get<0>(result));
+        CHECK_FALSE(bodyLimitExceeded);
+        CHECK(std::get<2>(result)->body == payload);
+    }
+
+    SECTION("Accepts gzip body when maxDecompressedBodySize is 0 (unlimited)")
+    {
+        std::unique_ptr<ix::Socket> socket(new HttpMemorySocket(rawRequest));
+        bool bodyLimitExceeded = true;
+        auto result = ix::Http::parseRequest(socket, 1, 0, &bodyLimitExceeded);
+        REQUIRE(std::get<0>(result));
+        CHECK_FALSE(bodyLimitExceeded);
+        CHECK(std::get<2>(result)->body == payload);
+    }
+}
+#endif
