@@ -4,9 +4,11 @@
  *  Copyright (c) 2019 Machine Zone. All rights reserved.
  */
 
+#include <atomic>
 #include <catch_amalgamated.hpp>
 #include <iostream>
 #include <ixwebsocket/IXGetFreePort.h>
+#include <ixwebsocket/IXGzipCodec.h>
 #include <ixwebsocket/IXHttpClient.h>
 #include <ixwebsocket/IXHttpServer.h>
 
@@ -247,3 +249,65 @@ TEST_CASE("http server redirection", "[httpd_redirect]")
         target.stop();
     }
 }
+
+#ifdef IXWEBSOCKET_USE_ZLIB
+TEST_CASE("http server rejects oversized gzip request bodies with 413", "[httpd][gzip]")
+{
+    int port = getFreePort();
+    ix::HttpServer server(port, "127.0.0.1");
+    REQUIRE(server.getMaxDecompressedBodySize() == Http::kDefaultMaxDecompressedBodySize);
+    server.setMaxDecompressedBodySize(4096);
+
+    std::atomic<int> callbackCalls(0);
+    server.setOnConnectionCallback(
+        [&callbackCalls](HttpRequestPtr request,
+                         std::shared_ptr<ConnectionState>) -> HttpResponsePtr
+        {
+            ++callbackCalls;
+            return std::make_shared<HttpResponse>(
+                200, "OK", HttpErrorCode::Ok, WebSocketHttpHeaders(), request->body);
+        });
+
+    REQUIRE(server.listen().first);
+    server.start();
+
+    const std::string url = "http://127.0.0.1:" + std::to_string(port) + "/upload";
+    HttpClient httpClient;
+
+    SECTION("Oversized gzip body returns 413 before invoking callback")
+    {
+        const std::string bombPayload(1024 * 1024, '\0');
+        const std::string compressedBomb = gzipCompress(bombPayload);
+        REQUIRE(compressedBomb.size() < 4096);
+
+        auto args = httpClient.createRequest(url);
+        args->extraHeaders["Content-Encoding"] = "gzip";
+        args->connectTimeout = 10;
+        args->transferTimeout = 10;
+
+        auto response = httpClient.post(url, compressedBomb, args);
+        REQUIRE(response->errorCode == HttpErrorCode::Ok);
+        CHECK(response->statusCode == 413);
+        CHECK(callbackCalls.load() == 0);
+    }
+
+    SECTION("Gzip body within limit succeeds")
+    {
+        const std::string smallPayload(2048, 'z');
+        const std::string compressedSmall = gzipCompress(smallPayload);
+
+        auto args = httpClient.createRequest(url);
+        args->extraHeaders["Content-Encoding"] = "gzip";
+        args->connectTimeout = 10;
+        args->transferTimeout = 10;
+
+        auto response = httpClient.post(url, compressedSmall, args);
+        REQUIRE(response->errorCode == HttpErrorCode::Ok);
+        CHECK(response->statusCode == 200);
+        CHECK(response->body == smallPayload);
+        CHECK(callbackCalls.load() == 1);
+    }
+
+    server.stop();
+}
+#endif

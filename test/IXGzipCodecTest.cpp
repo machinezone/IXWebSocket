@@ -32,3 +32,45 @@ TEST_CASE("Gzip decoding checks integrity and preserves append behavior", "[gzip
     decoded.clear();
     CHECK_FALSE(ix::gzipDecompress(encoded, decoded));
 }
+
+TEST_CASE("Gzip decoding enforces maxOutputSize and preserves prefix on rejection", "[gzip]")
+{
+    const std::string body(1024 * 1024, '\0');
+    const std::string encoded = ix::gzipCompress(body);
+    REQUIRE(encoded.size() < 4096);
+
+    SECTION("Rejects stream exceeding maxOutputSize")
+    {
+        std::string decoded = "prefix:";
+        bool limitExceeded = false;
+        CHECK_FALSE(ix::gzipDecompress(encoded, decoded, 65536, &limitExceeded));
+        CHECK(limitExceeded);
+        CHECK(decoded == "prefix:");
+    }
+
+    SECTION("Accepts stream at exact maxOutputSize boundary")
+    {
+        const std::string exactBody(32768, 'a');
+        const std::string exactEncoded = ix::gzipCompress(exactBody);
+        std::string decoded = "prefix:";
+        bool limitExceeded = true;
+        REQUIRE(ix::gzipDecompress(exactEncoded, decoded, exactBody.size(), &limitExceeded));
+        CHECK_FALSE(limitExceeded);
+        CHECK(decoded == "prefix:" + exactBody);
+
+        decoded = "prefix:";
+        CHECK_FALSE(
+            ix::gzipDecompress(exactEncoded, decoded, exactBody.size() - 1, &limitExceeded));
+        CHECK(limitExceeded);
+        CHECK(decoded == "prefix:");
+    }
+
+    SECTION("Zero maxOutputSize means unlimited")
+    {
+        std::string decoded;
+        bool limitExceeded = true;
+        REQUIRE(ix::gzipDecompress(encoded, decoded, 0, &limitExceeded));
+        CHECK_FALSE(limitExceeded);
+        CHECK(decoded == body);
+    }
+}
