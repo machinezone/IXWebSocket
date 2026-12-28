@@ -159,11 +159,12 @@ namespace ix
         {
             if (!Socket::setCloseOnExec(_serverFd))
             {
+                const int err {Socket::getErrno()};
                 Socket::closeSocket(_serverFd);
                 _serverFd = -1;
                 return std::make_pair(false,
                                       "SocketServer::listen() error setting close on exec: " +
-                                          std::string(strerror(Socket::getErrno())));
+                                          std::string(strerror(err)));
             }
         }
 
@@ -171,13 +172,13 @@ namespace ix
         int enable = 1;
         if (setsockopt(_serverFd, SOL_SOCKET, SO_REUSEADDR, (char*) &enable, sizeof(enable)) < 0)
         {
+            const int err {Socket::getErrno()};
             Socket::closeSocket(_serverFd);
             _serverFd = -1;
             return std::make_pair(
                 false,
                 "SocketServer::listen() error calling setsockopt(SO_REUSEADDR) at address " +
-                    _host + ":" + std::to_string(_port) + " : " +
-                    std::string(strerror(Socket::getErrno())));
+                    _host + ":" + std::to_string(_port) + " : " + std::string(strerror(err)));
         }
 
         if (_addressFamily == AF_INET)
@@ -189,23 +190,25 @@ namespace ix
 
             if (ix::inet_pton(_addressFamily, _host.c_str(), &server.sin_addr.s_addr) <= 0)
             {
+                const int err {Socket::getErrno()};
                 Socket::closeSocket(_serverFd);
                 _serverFd = -1;
                 return std::make_pair(false,
                                       "SocketServer::listen() error calling inet_pton at address " +
                                           _host + ":" + std::to_string(_port) + " : " +
-                                          std::string(strerror(Socket::getErrno())));
+                                          std::string(strerror(err)));
             }
 
             // Bind the socket to the server address.
             if (bind(_serverFd, (struct sockaddr*) &server, sizeof(server)) < 0)
             {
+                const int err {Socket::getErrno()};
                 Socket::closeSocket(_serverFd);
                 _serverFd = -1;
                 return std::make_pair(false,
                                       "SocketServer::listen() error calling bind at address " +
                                           _host + ":" + std::to_string(_port) + " : " +
-                                          std::string(strerror(Socket::getErrno())));
+                                          std::string(strerror(err)));
             }
         }
         else // AF_INET6
@@ -217,23 +220,25 @@ namespace ix
 
             if (ix::inet_pton(_addressFamily, _host.c_str(), &server.sin6_addr) <= 0)
             {
+                const int err {Socket::getErrno()};
                 Socket::closeSocket(_serverFd);
                 _serverFd = -1;
                 return std::make_pair(false,
                                       "SocketServer::listen() error calling inet_pton at address " +
-                                          _host + ":" + std::to_string(_port) +
-                                          std::string(strerror(Socket::getErrno())));
+                                          _host + ":" + std::to_string(_port) + " : " +
+                                          std::string(strerror(err)));
             }
 
             // Bind the socket to the server address.
             if (bind(_serverFd, (struct sockaddr*) &server, sizeof(server)) < 0)
             {
+                const int err {Socket::getErrno()};
                 Socket::closeSocket(_serverFd);
                 _serverFd = -1;
                 return std::make_pair(false,
                                       "SocketServer::listen() error calling bind at address " +
                                           _host + ":" + std::to_string(_port) + " : " +
-                                          std::string(strerror(Socket::getErrno())));
+                                          std::string(strerror(err)));
             }
         }
 
@@ -242,12 +247,13 @@ namespace ix
         //
         if (::listen(_serverFd, _backlog) < 0)
         {
+            const int err {Socket::getErrno()};
             Socket::closeSocket(_serverFd);
             _serverFd = -1;
             return std::make_pair(false,
                                   "SocketServer::listen() error calling listen at address " +
                                       _host + ":" + std::to_string(_port) + " : " +
-                                      std::string(strerror(Socket::getErrno())));
+                                      std::string(strerror(err)));
         }
 
         if (_port == 0)
@@ -256,11 +262,12 @@ namespace ix
             socklen_t length = sizeof(address);
             if (getsockname(_serverFd, reinterpret_cast<struct sockaddr*>(&address), &length) < 0)
             {
+                const int err {Socket::getErrno()};
                 Socket::closeSocket(_serverFd);
                 _serverFd = -1;
                 return std::make_pair(false,
                                       "SocketServer::listen() error calling getsockname: " +
-                                          std::string(strerror(Socket::getErrno())));
+                                          std::string(strerror(err)));
             }
             _port = ix::network_to_host_short(
                 _addressFamily == AF_INET
