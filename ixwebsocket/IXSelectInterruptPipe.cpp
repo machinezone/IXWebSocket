@@ -14,8 +14,8 @@
 
 #include <cassert>
 #include <cerrno>
-#include <fcntl.h>
 #include <cstring> // for strerror
+#include <fcntl.h>
 #include <unistd.h> // for write
 
 namespace ix
@@ -55,13 +55,15 @@ namespace ix
 
         if (pipe(_fildes) < 0)
         {
-            errorMsg = "SelectInterruptPipe::init() failed in pipe() call : "+std::string(strerror(errno));
+            errorMsg = "SelectInterruptPipe::init() failed in pipe() call : " +
+                       std::string(strerror(errno));
             return false;
         }
 
         if (fcntl(_fildes[kPipeReadIndex], F_SETFL, O_NONBLOCK) == -1)
         {
-            errorMsg = "SelectInterruptPipe::init() failed in fcntl(..., O_NONBLOCK) call : "+std::string(strerror(errno));
+            errorMsg = "SelectInterruptPipe::init() failed in fcntl(..., O_NONBLOCK) call : " +
+                       std::string(strerror(errno));
             _fildes[kPipeReadIndex] = -1;
             _fildes[kPipeWriteIndex] = -1;
             return false;
@@ -69,7 +71,8 @@ namespace ix
 
         if (fcntl(_fildes[kPipeWriteIndex], F_SETFL, O_NONBLOCK) == -1)
         {
-            errorMsg = "SelectInterruptPipe::init() failed in fcntl(..., O_NONBLOCK) call : "+std::string(strerror(errno));
+            errorMsg = "SelectInterruptPipe::init() failed in fcntl(..., O_NONBLOCK) call : " +
+                       std::string(strerror(errno));
             _fildes[kPipeReadIndex] = -1;
             _fildes[kPipeWriteIndex] = -1;
             return false;
@@ -78,7 +81,8 @@ namespace ix
 #ifdef F_SETNOSIGPIPE
         if (fcntl(_fildes[kPipeWriteIndex], F_SETNOSIGPIPE, 1) == -1)
         {
-            errorMsg = "SelectInterruptPipe::init() failed in fcntl(.... F_SETNOSIGPIPE) call : "+std::string(strerror(errno));
+            errorMsg = "SelectInterruptPipe::init() failed in fcntl(.... F_SETNOSIGPIPE) call : " +
+                       std::string(strerror(errno));
             _fildes[kPipeReadIndex] = -1;
             _fildes[kPipeWriteIndex] = -1;
             return false;
@@ -86,7 +90,8 @@ namespace ix
 
         if (fcntl(_fildes[kPipeWriteIndex], F_SETNOSIGPIPE, 1) == -1)
         {
-            errorMsg = "SelectInterruptPipe::init() failed in fcntl(..., F_SETNOSIGPIPE) call : "+std::string(strerror(errno));
+            errorMsg = "SelectInterruptPipe::init() failed in fcntl(..., F_SETNOSIGPIPE) call : " +
+                       std::string(strerror(errno));
             _fildes[kPipeReadIndex] = -1;
             _fildes[kPipeWriteIndex] = -1;
             return false;

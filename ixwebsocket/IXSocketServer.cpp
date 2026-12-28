@@ -121,12 +121,16 @@ namespace ix
         std::string acceptSelectInterruptInitErrorMsg;
         if (!_acceptSelectInterrupt->init(acceptSelectInterruptInitErrorMsg))
         {
-            return std::make_pair(false, "SocketServer::listen() error in SelectInterrupt::init: "+acceptSelectInterruptInitErrorMsg);
+            return std::make_pair(false,
+                                  "SocketServer::listen() error in SelectInterrupt::init: " +
+                                      acceptSelectInterruptInitErrorMsg);
         }
 
         if (_addressFamily != AF_INET && _addressFamily != AF_INET6)
         {
-            return std::make_pair(false, "SocketServer::listen() AF_INET and AF_INET6 are currently the only supported address families");
+            return std::make_pair(false,
+                                  "SocketServer::listen() AF_INET and AF_INET6 are currently the "
+                                  "only supported address families");
         }
 
 #ifdef IXWEBSOCKET_USE_NETWORK_FRAMEWORK
@@ -146,7 +150,9 @@ namespace ix
         // Get a socket for accepting connections.
         if ((_serverFd = socket(_addressFamily, SOCK_STREAM, 0)) < 0)
         {
-            return std::make_pair(false, "SocketServer::listen() error creating socket): "+std::string(strerror(Socket::getErrno())));
+            return std::make_pair(false,
+                                  "SocketServer::listen() error creating socket): " +
+                                      std::string(strerror(Socket::getErrno())));
         }
 
         if (_closeOnExec)
@@ -155,7 +161,9 @@ namespace ix
             {
                 Socket::closeSocket(_serverFd);
                 _serverFd = -1;
-                return std::make_pair(false, "SocketServer::listen() error setting close on exec: "+std::string(strerror(Socket::getErrno())));
+                return std::make_pair(false,
+                                      "SocketServer::listen() error setting close on exec: " +
+                                          std::string(strerror(Socket::getErrno())));
             }
         }
 
@@ -165,7 +173,11 @@ namespace ix
         {
             Socket::closeSocket(_serverFd);
             _serverFd = -1;
-            return std::make_pair(false, "SocketServer::listen() error calling setsockopt(SO_REUSEADDR) at address "+_host+":"+std::to_string(_port)+" : "+std::string(strerror(Socket::getErrno())));
+            return std::make_pair(
+                false,
+                "SocketServer::listen() error calling setsockopt(SO_REUSEADDR) at address " +
+                    _host + ":" + std::to_string(_port) + " : " +
+                    std::string(strerror(Socket::getErrno())));
         }
 
         if (_addressFamily == AF_INET)
@@ -179,7 +191,10 @@ namespace ix
             {
                 Socket::closeSocket(_serverFd);
                 _serverFd = -1;
-                return std::make_pair(false, "SocketServer::listen() error calling inet_pton at address "+_host+":"+std::to_string(_port)+" : "+std::string(strerror(Socket::getErrno())));
+                return std::make_pair(false,
+                                      "SocketServer::listen() error calling inet_pton at address " +
+                                          _host + ":" + std::to_string(_port) + " : " +
+                                          std::string(strerror(Socket::getErrno())));
             }
 
             // Bind the socket to the server address.
@@ -187,7 +202,10 @@ namespace ix
             {
                 Socket::closeSocket(_serverFd);
                 _serverFd = -1;
-                return std::make_pair(false, "SocketServer::listen() error calling bind at address "+_host+":"+std::to_string(_port)+" : "+std::string(strerror(Socket::getErrno())));
+                return std::make_pair(false,
+                                      "SocketServer::listen() error calling bind at address " +
+                                          _host + ":" + std::to_string(_port) + " : " +
+                                          std::string(strerror(Socket::getErrno())));
             }
         }
         else // AF_INET6
@@ -201,7 +219,10 @@ namespace ix
             {
                 Socket::closeSocket(_serverFd);
                 _serverFd = -1;
-                return std::make_pair(false, "SocketServer::listen() error calling inet_pton at address "+_host+":"+std::to_string(_port)+std::string(strerror(Socket::getErrno())));
+                return std::make_pair(false,
+                                      "SocketServer::listen() error calling inet_pton at address " +
+                                          _host + ":" + std::to_string(_port) +
+                                          std::string(strerror(Socket::getErrno())));
             }
 
             // Bind the socket to the server address.
@@ -209,7 +230,10 @@ namespace ix
             {
                 Socket::closeSocket(_serverFd);
                 _serverFd = -1;
-                return std::make_pair(false, "SocketServer::listen() error calling bind at address "+_host+":"+std::to_string(_port)+" : "+std::string(strerror(Socket::getErrno())));
+                return std::make_pair(false,
+                                      "SocketServer::listen() error calling bind at address " +
+                                          _host + ":" + std::to_string(_port) + " : " +
+                                          std::string(strerror(Socket::getErrno())));
             }
         }
 
@@ -220,7 +244,10 @@ namespace ix
         {
             Socket::closeSocket(_serverFd);
             _serverFd = -1;
-            return std::make_pair(false, "SocketServer::listen() error calling listen at address "+_host+":"+std::to_string(_port)+" : "+std::string(strerror(Socket::getErrno())));
+            return std::make_pair(false,
+                                  "SocketServer::listen() error calling listen at address " +
+                                      _host + ":" + std::to_string(_port) + " : " +
+                                      std::string(strerror(Socket::getErrno())));
         }
 
         if (_port == 0)
@@ -231,7 +258,9 @@ namespace ix
             {
                 Socket::closeSocket(_serverFd);
                 _serverFd = -1;
-                return std::make_pair(false, "SocketServer::listen() error calling getsockname: " +std::string(strerror(Socket::getErrno())));
+                return std::make_pair(false,
+                                      "SocketServer::listen() error calling getsockname: " +
+                                          std::string(strerror(Socket::getErrno())));
             }
             _port = ix::network_to_host_short(
                 _addressFamily == AF_INET
@@ -392,7 +421,8 @@ namespace ix
 
             if (pollResult == PollResultType::Error)
             {
-                logError("SocketServer::run() error in select: " + std::string(strerror(Socket::getErrno())));
+                logError("SocketServer::run() error in select: " +
+                         std::string(strerror(Socket::getErrno())));
                 continue;
             }
 
@@ -416,8 +446,9 @@ namespace ix
                 if (!Socket::isWaitNeeded())
                 {
                     // FIXME: that error should be propagated
-                    const int err{Socket::getErrno()};
-                    logError("SocketServer::run() error accepting connection: "+std::to_string(err)+", "+std::string(strerror(err)));
+                    const int err {Socket::getErrno()};
+                    logError("SocketServer::run() error accepting connection: " +
+                             std::to_string(err) + ", " + std::string(strerror(err)));
                 }
                 continue;
             }
@@ -425,7 +456,8 @@ namespace ix
             if (getConnectedClientsCount() >= _maxConnections ||
                 getConnectionsThreadsCount() >= _maxConnections)
             {
-                logError("SocketServer::run() reached max connections = "+std::to_string(_maxConnections)+". Not accepting connection");
+                logError("SocketServer::run() reached max connections = " +
+                         std::to_string(_maxConnections) + ". Not accepting connection");
                 Socket::closeSocket(clientFd);
                 continue;
             }
@@ -434,8 +466,9 @@ namespace ix
             {
                 if (!Socket::setCloseOnExec(clientFd))
                 {
-                    const int err{Socket::getErrno()};
-                    logError("SocketServer::run() error setting close on exec: "+std::to_string(err)+", "+std::string(strerror(err)));
+                    const int err {Socket::getErrno()};
+                    logError("SocketServer::run() error setting close on exec: " +
+                             std::to_string(err) + ", " + std::string(strerror(err)));
                     Socket::closeSocket(clientFd);
                     continue;
                 }
@@ -452,8 +485,9 @@ namespace ix
                 if (ix::inet_ntop(AF_INET, &client4->sin_addr, remoteIp4, INET_ADDRSTRLEN) ==
                     nullptr)
                 {
-                    const int err{Socket::getErrno()};
-                    logError("SocketServer::run() error calling inet_ntop (ipv4): "+std::to_string(err)+", "+std::string(strerror(err)));
+                    const int err {Socket::getErrno()};
+                    logError("SocketServer::run() error calling inet_ntop (ipv4): " +
+                             std::to_string(err) + ", " + std::string(strerror(err)));
                     Socket::closeSocket(clientFd);
                     continue;
                 }
@@ -468,8 +502,9 @@ namespace ix
                 if (ix::inet_ntop(AF_INET6, &client6->sin6_addr, remoteIp6, INET6_ADDRSTRLEN) ==
                     nullptr)
                 {
-                    const int err{Socket::getErrno()};
-                    logError("SocketServer::run() error calling inet_ntop (ipv6): "+std::to_string(err)+", "+std::string(strerror(err)));
+                    const int err {Socket::getErrno()};
+                    logError("SocketServer::run() error calling inet_ntop (ipv6): " +
+                             std::to_string(err) + ", " + std::string(strerror(err)));
                     Socket::closeSocket(clientFd);
                     continue;
                 }
@@ -485,7 +520,8 @@ namespace ix
 
             if (socket == nullptr)
             {
-                logError("SocketServer::run() cannot create socket for client " + remoteIp + ":" +std::to_string(remotePort) + ": " + errorMsg);
+                logError("SocketServer::run() cannot create socket for client " + remoteIp + ":" +
+                         std::to_string(remotePort) + ": " + errorMsg);
                 Socket::closeSocket(clientFd);
                 continue;
             }

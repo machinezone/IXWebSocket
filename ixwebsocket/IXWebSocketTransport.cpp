@@ -45,8 +45,8 @@
 #include <chrono>
 #include <cstdarg>
 #include <cstdlib>
-#include <sstream>
 #include <cstring>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <vector>
@@ -130,7 +130,7 @@ namespace ix
         {
             if (!UrlParser::parse(remoteUrl, protocol, host, path, query, port))
             {
-                return WebSocketInitResult(false, 0, "Could not parse url: '"+url+"'");
+                return WebSocketInitResult(false, 0, "Could not parse url: '" + url + "'");
             }
 
             std::string errorMsg;
@@ -166,7 +166,9 @@ namespace ix
                 auto it = result.headers.find("Location");
                 if (it == result.headers.end())
                 {
-                    result.errorStr ="Missing Location Header for HTTP Redirect response. Rejecting connection to "+url+", status: "+std::to_string(result.http_status);
+                    result.errorStr = "Missing Location Header for HTTP Redirect response. "
+                                      "Rejecting connection to " +
+                                      url + ", status: " + std::to_string(result.http_status);
                     break;
                 }
 
@@ -853,7 +855,8 @@ namespace ix
                     if (code < 1000 || code == 1004 || code == 1006 || (code > 1013 && code < 3000))
                     {
                         // build up an error message containing the bad error code
-                        reason = WebSocketCloseConstants::kInvalidCloseCodeMessage+": "+std::to_string(code);
+                        reason = WebSocketCloseConstants::kInvalidCloseCodeMessage + ": " +
+                                 std::to_string(code);
 
                         code = WebSocketCloseConstants::kProtocolErrorCode;
                     }

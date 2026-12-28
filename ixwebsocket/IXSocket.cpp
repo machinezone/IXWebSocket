@@ -14,10 +14,10 @@
 #include <algorithm>
 #include <array>
 #include <cassert>
-#include <fcntl.h>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fcntl.h>
 #include <sys/types.h>
 #include <vector>
 

@@ -109,7 +109,10 @@ namespace ix
         std::string errMsg;
         if (!alreadyConnected && !_socket->connect(host, port, errMsg, isCancellationRequested))
         {
-            return WebSocketInitResult(false, 0, "Unable to connect to "+host+" on port "+std::to_string(port)+", error: "+errMsg);
+            return WebSocketInitResult(false,
+                                       0,
+                                       "Unable to connect to " + host + " on port " +
+                                           std::to_string(port) + ", error: " + errMsg);
         }
 
         // Generate a random 16 bytes string and base64 encode it.
@@ -145,7 +148,8 @@ namespace ix
         // Set an origin header if missing
         if (extraHeaders.find("Origin") == extraHeaders.end() && disabled.count("Origin") == 0)
         {
-            ss += "Origin: " + protocol + "://" + bracketedHost + ":" + std::to_string(port) + "\r\n";
+            ss +=
+                "Origin: " + protocol + "://" + bracketedHost + ":" + std::to_string(port) + "\r\n";
         }
 
         for (auto& it : extraHeaders)
@@ -192,9 +196,8 @@ namespace ix
         if (httpVersion != "HTTP/1.1")
         {
             std::string oss;
-            oss += "Expecting HTTP/1.1, got " + httpVersion + ". "
-                + "Rejecting connection to " + url + ", status: " + std::to_string(status)
-                + ", HTTP Status line: " + line;
+            oss += "Expecting HTTP/1.1, got " + httpVersion + ". " + "Rejecting connection to " +
+                   url + ", status: " + std::to_string(status) + ", HTTP Status line: " + line;
             return WebSocketInitResult(false, status, oss);
         }
 
@@ -211,8 +214,9 @@ namespace ix
         // a redirection (like 301)
         if (status != 101)
         {
-            std::string oss= "Expecting status 101 (Switching Protocol), got " + std::to_string(status)
-                + " status connecting to " + url + ", HTTP Status line: " + line;
+            std::string oss = "Expecting status 101 (Switching Protocol), got " +
+                              std::to_string(status) + " status connecting to " + url +
+                              ", HTTP Status line: " + line;
 
             return WebSocketInitResult(false, status, oss, headers, path);
         }
@@ -231,7 +235,8 @@ namespace ix
         //
         if (!hasHttpHeaderToken(headers, "Connection", "Upgrade"))
         {
-            return WebSocketInitResult(false, status, "Invalid connection value: "+headers["connection"]);
+            return WebSocketInitResult(
+                false, status, "Invalid connection value: " + headers["connection"]);
         }
 
         char output[29] = {};

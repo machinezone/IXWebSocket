@@ -11,13 +11,13 @@
 
 #include "IXSocketConnect.h"
 #include <cerrno>
-#include <fcntl.h>
-#include <netdb.h>
-#include <netinet/tcp.h>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fcntl.h>
+#include <netdb.h>
+#include <netinet/tcp.h>
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <sys/types.h>
