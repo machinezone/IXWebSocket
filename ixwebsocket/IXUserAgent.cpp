@@ -57,30 +57,30 @@ namespace ix
 {
     std::string userAgent()
     {
-        std::string ss;
-        // IXWebSocket Version
-        ss += "ixwebsocket/" + std::string(IX_WEBSOCKET_VERSION);
-        // Platform
-        ss += " " + std::string(PLATFORM_NAME);
+        return
+            // IXWebSocket Version
+            "ixwebsocket/" IX_WEBSOCKET_VERSION
+            // Platform
+            " " PLATFORM_NAME
         // TLS
 #ifdef IXWEBSOCKET_USE_TLS
 #ifdef IXWEBSOCKET_USE_MBED_TLS
-        ss += " ssl/mbedtls " + std::string(MBEDTLS_VERSION_STRING);
+            " ssl/mbedtls " MBEDTLS_VERSION_STRING
 #elif defined(IXWEBSOCKET_USE_OPEN_SSL)
-        ss += " ssl/OpenSSL " + std::string(OPENSSL_VERSION_TEXT);
+            " ssl/OpenSSL " OPENSSL_VERSION_TEXT
 #elif defined(IXWEBSOCKET_USE_NETWORK_FRAMEWORK)
-        ss += " ssl/Network.framework";
+            " ssl/Network.framework"
 #elif __APPLE__
-        ss += " ssl/SecureTransport";
+            " ssl/SecureTransport"
 #endif
 #else
-        ss += " nossl";
+            " nossl"
 #endif
 
 #ifdef IXWEBSOCKET_USE_ZLIB
-        // Zlib version
-        ss += " zlib " + std::string(ZLIB_VERSION);
+            // Zlib version
+            " zlib " ZLIB_VERSION
 #endif
-        return ss;
+            ;
     }
 } // namespace ix

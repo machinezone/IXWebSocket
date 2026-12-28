@@ -29,6 +29,16 @@ TEST_CASE("TLS key logging rejects unsupported backends", "[socket][keylog]")
 }
 #endif
 
+TEST_CASE("TLS description reports the numeric enable flag", "[socket][tls]")
+{
+    ix::SocketTLSOptions options;
+    options.tls = GENERATE(false, true);
+    const auto description = options.getDescription();
+    const std::string suffix = options.tls ? "  tls      = 1\n" : "  tls      = 0\n";
+    REQUIRE(description.size() >= suffix.size());
+    CHECK(description.substr(description.size() - suffix.size()) == suffix);
+}
+
 TEST_CASE("TLS options accept PEM credentials without exposing their contents", "[socket][tls]")
 {
     const std::string kind =

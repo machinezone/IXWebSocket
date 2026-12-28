@@ -126,7 +126,8 @@ namespace ix
     {
         std::string ss;
 #ifdef IXWEBSOCKET_USE_ZLIB
-        ss = {"Sec-WebSocket-Extensions: permessage-deflate"};
+        ss.reserve(160);
+        ss += "Sec-WebSocket-Extensions: permessage-deflate";
 
         if (_clientNoContextTakeover)
         {
@@ -139,10 +140,10 @@ namespace ix
 
         if (_sendClientServerMaxWindowBits)
         {
-            ss += "; server_max_window_bits=" +
-                  std::to_string(static_cast<int>(_serverMaxWindowBits));
-            ss += "; client_max_window_bits=" +
-                  std::to_string(static_cast<int>(_clientMaxWindowBits));
+            ss += "; server_max_window_bits=";
+            ss += std::to_string(_serverMaxWindowBits);
+            ss += "; client_max_window_bits=";
+            ss += std::to_string(_clientMaxWindowBits);
         }
 
         ss += "\r\n";

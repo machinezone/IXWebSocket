@@ -91,13 +91,27 @@ namespace ix
 
     std::string SocketTLSOptions::getDescription() const
     {
-        std::string oss {"TLS Options:\n"};
-        oss += "  certFile = " + (isUsingInMemoryCert() ? "<in-memory PEM>" : certFile) + '\n';
-        oss += "  keyFile  = " + (isUsingInMemoryKey() ? "<in-memory PEM>" : keyFile) + '\n';
-        oss += "  keyLogFile = " + keyLogFile + '\n';
-        oss += "  caFile   = " + (isUsingInMemoryCAs() ? "<in-memory PEM>" : caFile) + '\n';
-        oss += "  ciphers  = " + ciphers + '\n';
-        oss += "  tls      = " + tls + '\n';
-        return oss;
+        static const std::string inMemory("<in-memory PEM>");
+        const auto& cert = isUsingInMemoryCert() ? inMemory : certFile;
+        const auto& key = isUsingInMemoryKey() ? inMemory : keyFile;
+        const auto& ca = isUsingInMemoryCAs() ? inMemory : caFile;
+
+        std::string description;
+        description.reserve(128 + cert.size() + key.size() + keyLogFile.size() + ca.size() +
+                            ciphers.size());
+        description += "TLS Options:\n  certFile = ";
+        description += cert;
+        description += "\n  keyFile  = ";
+        description += key;
+        description += "\n  keyLogFile = ";
+        description += keyLogFile;
+        description += "\n  caFile   = ";
+        description += ca;
+        description += "\n  ciphers  = ";
+        description += ciphers;
+        description += "\n  tls      = ";
+        description += tls ? '1' : '0';
+        description += '\n';
+        return description;
     }
 } // namespace ix
