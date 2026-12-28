@@ -192,8 +192,8 @@ namespace ix
                                       std::shared_ptr<ConnectionState> connectionState)
     {
         bool bodyLimitExceeded = false;
-        auto ret = Http::parseRequest(
-            socket, _timeoutSecs, _maxDecompressedBodySize, &bodyLimitExceeded);
+        auto ret =
+            Http::parseRequest(socket, _timeoutSecs, _maxDecompressedBodySize, &bodyLimitExceeded);
         // FIXME: handle errors in parseRequest
 
         if (std::get<0>(ret))
@@ -219,11 +219,8 @@ namespace ix
         }
         else if (bodyLimitExceeded)
         {
-            auto response = std::make_shared<HttpResponse>(413,
-                                                           "Payload Too Large",
-                                                           HttpErrorCode::Ok,
-                                                           WebSocketHttpHeaders(),
-                                                           std::string());
+            auto response = std::make_shared<HttpResponse>(
+                413, "Payload Too Large", HttpErrorCode::Ok, WebSocketHttpHeaders(), std::string());
             if (!Http::sendResponse(response, socket, true))
             {
                 logError("Cannot send response");

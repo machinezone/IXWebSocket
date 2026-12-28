@@ -185,8 +185,7 @@ namespace ix
 #ifdef IXWEBSOCKET_USE_ZLIB
             std::string decompressedPayload;
             bool limitExceeded = false;
-            if (!gzipDecompress(
-                    body, decompressedPayload, maxDecompressedBodySize, &limitExceeded))
+            if (!gzipDecompress(body, decompressedPayload, maxDecompressedBodySize, &limitExceeded))
             {
                 if (limitExceeded)
                 {
