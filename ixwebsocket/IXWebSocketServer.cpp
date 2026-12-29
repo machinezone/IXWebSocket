@@ -11,9 +11,8 @@
 #include "IXSocketConnect.h"
 #include "IXWebSocket.h"
 #include "IXWebSocketTransport.h"
+#include <cstring>
 #include <future>
-#include <sstream>
-#include <string.h>
 
 namespace ix
 {
@@ -171,10 +170,8 @@ namespace ix
         }
         else
         {
-            std::stringstream ss;
-            ss << "WebSocketServer::handleConnection() HTTP status: " << status.http_status
-               << " error: " << status.errorStr;
-            logError(ss.str());
+            logError("WebSocketServer::handleConnection() HTTP status: " +
+                     std::to_string(status.http_status) + " error: " + status.errorStr);
         }
 
         webSocket->setOnMessageCallback(nullptr);

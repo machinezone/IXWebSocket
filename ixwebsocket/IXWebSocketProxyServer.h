@@ -6,9 +6,9 @@
 #pragma once
 
 #include "IXSocketTLSOptions.h"
+#include <cstddef>
 #include <cstdint>
 #include <map>
-#include <stddef.h>
 #include <string>
 
 namespace ix

@@ -11,8 +11,8 @@
 #include "IXSelectInterrupt.h"
 #include "IXSocket.h"
 #include "IXUniquePtr.h"
+#include <cstring>
 #include <fcntl.h>
-#include <string.h>
 #include <sys/types.h>
 #include <system_error>
 

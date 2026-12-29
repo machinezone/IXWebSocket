@@ -8,7 +8,7 @@
 
 #include "IXWebSocketPerMessageDeflateOptions.h"
 #include <cassert>
-#include <string.h>
+#include <cstring>
 
 namespace
 {

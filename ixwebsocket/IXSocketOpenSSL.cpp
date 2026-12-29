@@ -13,8 +13,8 @@
 #include "IXSocketConnect.h"
 #include "IXUniquePtr.h"
 #include <cassert>
+#include <cerrno>
 #include <climits>
-#include <errno.h>
 #include <fstream>
 #include <memory>
 #include <openssl/pem.h>

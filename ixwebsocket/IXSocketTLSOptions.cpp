@@ -6,9 +6,7 @@
 
 #include "IXSocketTLSOptions.h"
 
-#include <assert.h>
 #include <fstream>
-#include <sstream>
 
 namespace ix
 {
@@ -93,15 +91,27 @@ namespace ix
 
     std::string SocketTLSOptions::getDescription() const
     {
-        std::ostringstream oss;
-        oss << "TLS Options:" << std::endl;
-        oss << "  certFile = " << (isUsingInMemoryCert() ? "<in-memory PEM>" : certFile)
-            << std::endl;
-        oss << "  keyFile  = " << (isUsingInMemoryKey() ? "<in-memory PEM>" : keyFile) << std::endl;
-        oss << "  keyLogFile = " << keyLogFile << std::endl;
-        oss << "  caFile   = " << (isUsingInMemoryCAs() ? "<in-memory PEM>" : caFile) << std::endl;
-        oss << "  ciphers  = " << ciphers << std::endl;
-        oss << "  tls      = " << tls << std::endl;
-        return oss.str();
+        static const std::string inMemory("<in-memory PEM>");
+        const auto& cert = isUsingInMemoryCert() ? inMemory : certFile;
+        const auto& key = isUsingInMemoryKey() ? inMemory : keyFile;
+        const auto& ca = isUsingInMemoryCAs() ? inMemory : caFile;
+
+        std::string description;
+        description.reserve(128 + cert.size() + key.size() + keyLogFile.size() + ca.size() +
+                            ciphers.size());
+        description += "TLS Options:\n  certFile = ";
+        description += cert;
+        description += "\n  keyFile  = ";
+        description += key;
+        description += "\n  keyLogFile = ";
+        description += keyLogFile;
+        description += "\n  caFile   = ";
+        description += ca;
+        description += "\n  ciphers  = ";
+        description += ciphers;
+        description += "\n  tls      = ";
+        description += tls ? '1' : '0';
+        description += '\n';
+        return description;
     }
 } // namespace ix

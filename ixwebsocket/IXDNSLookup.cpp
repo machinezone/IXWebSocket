@@ -21,7 +21,7 @@
 
 #include "IXNetSystem.h"
 #include <chrono>
-#include <string.h>
+#include <cstring>
 #include <thread>
 #include <utility>
 

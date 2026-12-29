@@ -15,7 +15,7 @@
 #include "IXSocket.h"
 #include "IXSocketConnect.h"
 #include <cstdint>
-#include <string.h>
+#include <cstring>
 
 #ifdef _WIN32
 // For manipulating the certificate store
