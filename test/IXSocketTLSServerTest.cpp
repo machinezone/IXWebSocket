@@ -8,7 +8,6 @@
 #include <condition_variable>
 #include <fstream>
 #include <iterator>
-#include <ixwebsocket/IXGetFreePort.h>
 #include <ixwebsocket/IXHttpClient.h>
 #include <ixwebsocket/IXHttpServer.h>
 #include <mutex>
@@ -27,7 +26,7 @@ namespace
     {
     public:
         explicit TLSAcceptTestServer(size_t maxConnections = 4)
-            : server(ix::getFreePort(), "127.0.0.1", 5, maxConnections)
+            : server(0, "127.0.0.1", 5, maxConnections)
         {
             ix::SocketTLSOptions options;
             options.tls = true;

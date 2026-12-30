@@ -7,7 +7,6 @@
 #include <catch_amalgamated.hpp>
 #include <chrono>
 #include <future>
-#include <ixwebsocket/IXGetFreePort.h>
 #include <ixwebsocket/IXSocket.h>
 #include <ixwebsocket/IXSocketServer.h>
 #include <ixwebsocket/IXWebSocketServer.h>
@@ -35,7 +34,7 @@ namespace
     {
     public:
         explicit DispatchTestServer(const std::string& frames)
-            : SocketServer(ix::getFreePort(), "127.0.0.1")
+            : SocketServer(0, "127.0.0.1")
             , _frames(frames)
         {
         }
@@ -272,7 +271,7 @@ TEST_CASE("Incomplete or invalid frame lengths cannot prevent failure cleanup",
 TEST_CASE("Close-request interrupts complete a local close exactly once",
           "[websocket][close][poll]")
 {
-    ix::WebSocketServer server(ix::getFreePort(), "127.0.0.1");
+    ix::WebSocketServer server(0, "127.0.0.1");
     server.setOnClientMessageCallback([](std::shared_ptr<ix::ConnectionState>,
                                          ix::WebSocket&,
                                          const ix::WebSocketMessagePtr&) { });

@@ -117,7 +117,7 @@ TEST_CASE("websocket_connections", "[websocket]")
     SECTION("Try to connect and disconnect with different timing, not enough time to succesfully "
             "connect")
     {
-        ix::WebSocketServer server(getFreePort(), "127.0.0.1");
+        ix::WebSocketServer server(0, "127.0.0.1");
         REQUIRE(startWebSocketEchoServer(server));
         const std::string url("ws://127.0.0.1:" + std::to_string(server.getPort()) + "/");
         IXWebSocketTestConnectionDisconnection test;
@@ -141,7 +141,7 @@ TEST_CASE("websocket_connections", "[websocket]")
     SECTION("Try to connect and disconnect with different timing, from not enough time to "
             "successfull connect")
     {
-        ix::WebSocketServer server(getFreePort(), "127.0.0.1");
+        ix::WebSocketServer server(0, "127.0.0.1");
         REQUIRE(startWebSocketEchoServer(server));
         const std::string url("ws://127.0.0.1:" + std::to_string(server.getPort()) + "/");
         IXWebSocketTestConnectionDisconnection test;

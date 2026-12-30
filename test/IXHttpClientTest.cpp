@@ -7,7 +7,6 @@
 #include <catch_amalgamated.hpp>
 #include <cstdint>
 #include <iostream>
-#include <ixwebsocket/IXGetFreePort.h>
 #include <ixwebsocket/IXHttpClient.h>
 #include <ixwebsocket/IXHttpServer.h>
 
@@ -104,8 +103,7 @@ TEST_CASE("http_client", "[http]")
     {
         static auto test_cert_with_wrong_name = [](bool validate_hostname)
         {
-            int port = getFreePort();
-            ix::HttpServer server(port, "127.0.0.1");
+            ix::HttpServer server(0, "127.0.0.1");
 
             SocketTLSOptions tlsOptionsServer;
             tlsOptionsServer.tls = true;
@@ -124,7 +122,7 @@ TEST_CASE("http_client", "[http]")
             tlsOptionsClient.disable_hostname_validation = validate_hostname;
             httpClient.setTLSOptions(tlsOptionsClient);
 
-            std::string url("https://localhost:" + std::to_string(port));
+            std::string url("https://localhost:" + std::to_string(server.getPort()));
             auto args = httpClient.createRequest(url);
             args->connectTimeout = 10;
             args->transferTimeout = 10;

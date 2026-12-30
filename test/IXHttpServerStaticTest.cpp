@@ -7,7 +7,6 @@
 #include <chrono>
 #include <cstdio>
 #include <fstream>
-#include <ixwebsocket/IXGetFreePort.h>
 #include <ixwebsocket/IXHttpClient.h>
 #include <ixwebsocket/IXHttpServer.h>
 
@@ -33,7 +32,7 @@ namespace
 
     ix::HttpResponsePtr get(const std::string& path, const std::string& documentRoot = ".")
     {
-        ix::HttpServer server(ix::getFreePort(), "127.0.0.1");
+        ix::HttpServer server(0, "127.0.0.1");
         server.setDocumentRoot(documentRoot);
         server.setLogCallback([](ix::LogLevel, const std::string&) { });
         REQUIRE(server.listen().first);

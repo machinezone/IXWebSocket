@@ -16,9 +16,8 @@ TEST_CASE("SendTimeout")
     SECTION("Test send timeout kicking in")
     {
         // Create a server with a one second send timeout
-        int port = getFreePort();
         std::unique_ptr<ix::WebSocketServer> server = std::unique_ptr<ix::WebSocketServer>(
-            new ix::WebSocketServer(port,
+            new ix::WebSocketServer(0,
                                     "127.0.0.1",
                                     SocketServer::kDefaultTcpBacklog,
                                     SocketServer::kDefaultMaxConnections,
@@ -65,7 +64,7 @@ TEST_CASE("SendTimeout")
                     });
             });
 
-        std::string url = "ws://127.0.0.1:" + std::to_string(port) + "/";
+        std::string url = "ws://127.0.0.1:" + std::to_string(server->getPort()) + "/";
         ix::WebSocket client;
         client.setUrl(url);
 

@@ -246,13 +246,12 @@ TEST_CASE("Websocket_chat", "[websocket_chat]")
     {
         ix::setupWebSocketTrafficTrackerCallback();
 
-        int port = 8090;
-        ix::WebSocketServer server(port);
+        ix::WebSocketServer server(0);
         REQUIRE(startServer(server));
 
         std::string session = ix::generateSessionId();
-        WebSocketChat chatA("jean", session, port);
-        WebSocketChat chatB("paul", session, port);
+        WebSocketChat chatA("jean", session, server.getPort());
+        WebSocketChat chatB("paul", session, server.getPort());
 
         chatA.start();
         chatB.start();

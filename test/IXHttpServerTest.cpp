@@ -7,7 +7,6 @@
 #include <atomic>
 #include <catch_amalgamated.hpp>
 #include <iostream>
-#include <ixwebsocket/IXGetFreePort.h>
 #include <ixwebsocket/IXGzipCodec.h>
 #include <ixwebsocket/IXHttpClient.h>
 #include <ixwebsocket/IXHttpServer.h>
@@ -18,8 +17,7 @@ TEST_CASE("http server", "[httpd]")
 {
     SECTION("Connect to a local HTTP server")
     {
-        int port = getFreePort();
-        ix::HttpServer server(port, "127.0.0.1");
+        ix::HttpServer server(0, "127.0.0.1");
 
         auto res = server.listen();
         REQUIRE(res.first);
@@ -29,7 +27,7 @@ TEST_CASE("http server", "[httpd]")
         WebSocketHttpHeaders headers;
 
         std::string url("http://127.0.0.1:");
-        url += std::to_string(port);
+        url += std::to_string(server.getPort());
         url += "/data/foo.txt";
         auto args = httpClient.createRequest(url);
 
@@ -75,8 +73,7 @@ TEST_CASE("http server", "[httpd]")
 
     SECTION("Posting plain text data to a local HTTP server")
     {
-        int port = getFreePort();
-        ix::HttpServer server(port, "127.0.0.1");
+        ix::HttpServer server(0, "127.0.0.1");
 
         server.setOnConnectionCallback(
             [](HttpRequestPtr request, std::shared_ptr<ConnectionState>) -> HttpResponsePtr
@@ -99,7 +96,7 @@ TEST_CASE("http server", "[httpd]")
         headers["Content-Type"] = "text/plain";
 
         std::string url("http://127.0.0.1:");
-        url += std::to_string(port);
+        url += std::to_string(server.getPort());
         auto args = httpClient.createRequest(url);
 
         args->extraHeaders = headers;
@@ -128,8 +125,7 @@ TEST_CASE("http server redirection", "[httpd_redirect]")
     SECTION(
         "Connect to a local HTTP server, with redirection enabled, but we do not follow redirects")
     {
-        int port = getFreePort();
-        ix::HttpServer server(port, "127.0.0.1");
+        ix::HttpServer server(0, "127.0.0.1");
         const std::string targetUrl("http://127.0.0.1:1/not-followed");
         server.makeRedirectServer(targetUrl);
 
@@ -141,7 +137,7 @@ TEST_CASE("http server redirection", "[httpd_redirect]")
         WebSocketHttpHeaders headers;
 
         std::string url("http://127.0.0.1:");
-        url += std::to_string(port);
+        url += std::to_string(server.getPort());
         url += "/data/foo.txt";
         auto args = httpClient.createRequest(url);
 
@@ -181,7 +177,7 @@ TEST_CASE("http server redirection", "[httpd_redirect]")
 
     SECTION("Connect to a local HTTP server, with redirection enabled, but we do follow redirects")
     {
-        ix::HttpServer target(getFreePort(), "127.0.0.1");
+        ix::HttpServer target(0, "127.0.0.1");
         const std::string expectedBody("local redirect target");
         target.setOnConnectionCallback(
             [expectedBody](HttpRequestPtr request,
@@ -197,8 +193,7 @@ TEST_CASE("http server redirection", "[httpd_redirect]")
         REQUIRE(target.listen().first);
         target.start();
 
-        int port = getFreePort();
-        ix::HttpServer server(port, "127.0.0.1");
+        ix::HttpServer server(0, "127.0.0.1");
         server.makeRedirectServer("http://127.0.0.1:" + std::to_string(target.getPort()) +
                                   "/redirect-target");
 
@@ -210,7 +205,7 @@ TEST_CASE("http server redirection", "[httpd_redirect]")
         WebSocketHttpHeaders headers;
 
         std::string url("http://127.0.0.1:");
-        url += std::to_string(port);
+        url += std::to_string(server.getPort());
         url += "/data/foo.txt";
         auto args = httpClient.createRequest(url);
 
@@ -253,8 +248,7 @@ TEST_CASE("http server redirection", "[httpd_redirect]")
 #ifdef IXWEBSOCKET_USE_ZLIB
 TEST_CASE("http server rejects oversized gzip request bodies with 413", "[httpd][gzip]")
 {
-    int port = getFreePort();
-    ix::HttpServer server(port, "127.0.0.1");
+    ix::HttpServer server(0, "127.0.0.1");
     REQUIRE(server.getMaxDecompressedBodySize() == Http::kDefaultMaxDecompressedBodySize);
     server.setMaxDecompressedBodySize(4096);
 
@@ -271,7 +265,7 @@ TEST_CASE("http server rejects oversized gzip request bodies with 413", "[httpd]
     REQUIRE(server.listen().first);
     server.start();
 
-    const std::string url = "http://127.0.0.1:" + std::to_string(port) + "/upload";
+    const std::string url = "http://127.0.0.1:" + std::to_string(server.getPort()) + "/upload";
     HttpClient httpClient;
 
     SECTION("Oversized gzip body returns 413 before invoking callback")

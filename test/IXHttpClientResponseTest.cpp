@@ -3,7 +3,6 @@
  *  Copyright (c) 2026 Machine Zone, Inc. All rights reserved.
  */
 #include <catch_amalgamated.hpp>
-#include <ixwebsocket/IXGetFreePort.h>
 #include <ixwebsocket/IXHttpClient.h>
 #include <ixwebsocket/IXSocketServer.h>
 #include <ixwebsocket/IXWebSocket.h>
@@ -16,18 +15,15 @@ namespace
     public:
         using Script = std::function<std::string(const ix::HttpRequestPtr&, size_t)>;
         explicit ResponseServer(Script script)
-            : SocketServer(ix::getFreePort(), "127.0.0.1")
+            : SocketServer(0, "127.0.0.1")
             , _script(std::move(script))
         {
+            // Redirect tests need the assigned port before starting the server thread.
+            REQUIRE(listen().first);
         }
         ~ResponseServer() override
         {
             stop();
-        }
-        void startServing()
-        {
-            REQUIRE(listen().first);
-            start();
         }
         std::string url()
         {
@@ -93,7 +89,7 @@ TEST_CASE("Bodyless HTTP responses do not read representation bodies", "[http][r
         {
             return "HTTP/1.1 " + std::to_string(status) + " Status\r\nContent-Length: 123\r\n\r\n";
         });
-    server.startServing();
+    server.start();
     ix::HttpClient client;
     auto response = client.get(server.url(), options(client));
     CHECK(response->errorCode == ix::HttpErrorCode::Ok);
@@ -112,7 +108,7 @@ TEST_CASE("Only followable redirect statuses are followed", "[http][response]")
                    "\r\nContent-Length: 0\r\n\r\n";
         });
     redirectUrl = server.url();
-    server.startServing();
+    server.start();
     ix::HttpClient client;
     auto args = options(client);
     args->maxRedirects = 1;
@@ -134,7 +130,7 @@ TEST_CASE("303 redirects retrieve the target without replaying the body", "[http
                               : "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n";
         });
     redirectUrl = server.url();
-    server.startServing();
+    server.start();
     ix::HttpClient client;
     auto args = options(client);
     args->extraHeaders["Content-Type"] = "application/custom";
@@ -164,7 +160,7 @@ TEST_CASE("307 and 308 redirects preserve the request method and body", "[http][
                               : "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n";
         });
     redirectUrl = server.url();
-    server.startServing();
+    server.start();
     ix::HttpClient client;
     auto response = client.request(server.url(), "POST", "body", options(client));
     REQUIRE(response->errorCode == ix::HttpErrorCode::Ok);
@@ -181,7 +177,7 @@ TEST_CASE("HTTP redirects keep credentials within the original origin",
     const int status = GENERATE(301, 302, 303, 307, 308);
     const std::string ok = "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n";
     ResponseServer target([&](const ix::HttpRequestPtr&, size_t) { return ok; });
-    target.startServing();
+    target.start();
     std::string location;
     ResponseServer source(
         [&](const ix::HttpRequestPtr&, size_t index)
@@ -192,7 +188,7 @@ TEST_CASE("HTTP redirects keep credentials within the original origin",
                        : ok;
         });
     location = crossOrigin ? target.url() : source.url();
-    source.startServing();
+    source.start();
     ix::HttpClient client;
     auto args = options(client);
     args->extraHeaders["authorization"] = "Bearer secret";
@@ -220,7 +216,7 @@ TEST_CASE("WebSocket redirects keep credentials within the original origin",
     const bool crossOrigin = GENERATE(false, true);
     const std::string rejected = "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\n\r\n";
     ResponseServer target([&](const ix::HttpRequestPtr&, size_t) { return rejected; });
-    target.startServing();
+    target.start();
     std::string location;
     ResponseServer source(
         [&](const ix::HttpRequestPtr&, size_t index)
@@ -233,7 +229,7 @@ TEST_CASE("WebSocket redirects keep credentials within the original origin",
     originalUrl.replace(0, 4, "ws");
     location = crossOrigin ? target.url() : source.url();
     location.replace(0, 4, "ws");
-    source.startServing();
+    source.start();
     ix::WebSocket client;
     client.setUrl(originalUrl);
     const ix::WebSocketHttpHeaders headers = {
@@ -268,7 +264,6 @@ TEST_CASE("Returning to the original origin does not restore redirect credential
             return "HTTP/1.1 302 Found\r\nLocation: " + originalUrl +
                    "\r\nContent-Length: 0\r\n\r\n";
         });
-    REQUIRE(target.listen().first);
     std::string targetUrl = target.url();
     if (websocket)
     {
@@ -286,7 +281,6 @@ TEST_CASE("Returning to the original origin does not restore redirect credential
     {
         originalUrl.replace(0, 4, "ws");
     }
-    REQUIRE(source.listen().first);
     target.start();
     source.start();
     ix::HttpClient client;
@@ -325,7 +319,7 @@ TEST_CASE("Invalid HTTP content lengths are rejected", "[http][response]")
                                         std::string("999999999999999999999999"));
     ResponseServer server([&](const ix::HttpRequestPtr&, size_t)
                           { return "HTTP/1.1 200 OK\r\nContent-Length: " + length + "\r\n\r\nZ"; });
-    server.startServing();
+    server.start();
     ix::HttpClient client;
     auto response = client.get(server.url(), options(client));
     CAPTURE(length, response->errorMsg);
@@ -345,7 +339,7 @@ TEST_CASE("Chunked responses handle case, extensions, trailers and length preced
                    (hasLength ? "Content-Length: 999\r\n" : "") +
                    "\r\n3;extension=value\r\nabc\r\n2\r\nde\r\n0\r\nX-Trailer: value\r\n\r\n";
         });
-    server.startServing();
+    server.start();
     ix::HttpClient client;
     auto args = options(client);
     std::string received;
@@ -370,7 +364,7 @@ TEST_CASE("Malformed HTTP chunks fail instead of accepting partial messages", "[
     ResponseServer server(
         [&](const ix::HttpRequestPtr&, size_t)
         { return "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n" + body; });
-    server.startServing();
+    server.start();
     ix::HttpClient client;
     auto response = client.get(server.url(), options(client));
     CHECK(response->errorCode == ix::HttpErrorCode::ChunkReadError);
@@ -381,7 +375,7 @@ TEST_CASE("Streamed Content-Length responses retain their byte count", "[http][r
 {
     ResponseServer server([](const ix::HttpRequestPtr&, size_t)
                           { return "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nabcde"; });
-    server.startServing();
+    server.start();
     ix::HttpClient client;
     auto args = options(client);
     std::string received;

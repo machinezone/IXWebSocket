@@ -5,7 +5,6 @@
 #include <catch_amalgamated.hpp>
 #include <cstring>
 #include <future>
-#include <ixwebsocket/IXGetFreePort.h>
 #include <ixwebsocket/IXGzipCodec.h>
 #include <ixwebsocket/IXHttpClient.h>
 #include <ixwebsocket/IXSocketServer.h>
@@ -55,7 +54,7 @@ namespace
         };
 
         explicit PersistentServer(Script script = {}, bool tls = false)
-            : SocketServer(ix::getFreePort(), "127.0.0.1")
+            : SocketServer(0, "127.0.0.1")
             , _script(std::move(script))
             , _tls(tls)
         {

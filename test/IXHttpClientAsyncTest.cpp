@@ -6,7 +6,6 @@
 #include <chrono>
 #include <cstring>
 #include <future>
-#include <ixwebsocket/IXGetFreePort.h>
 #include <ixwebsocket/IXHttpClient.h>
 #include <ixwebsocket/IXHttpServer.h>
 
@@ -56,7 +55,7 @@ namespace
 TEST_CASE("Queued HTTP requests retain their submitted configuration", "[http][async]")
 {
     const bool streaming = GENERATE(false, true);
-    ix::HttpServer server(ix::getFreePort(), "127.0.0.1");
+    ix::HttpServer server(0, "127.0.0.1");
     server.setOnConnectionCallback(
         [](ix::HttpRequestPtr request, std::shared_ptr<ix::ConnectionState>)
         {
@@ -130,7 +129,7 @@ TEST_CASE("Queued HTTP requests retain their submitted configuration", "[http][a
 
 TEST_CASE("Queued HTTP requests retain their cancellation handle", "[http][async]")
 {
-    ix::HttpServer server(ix::getFreePort(), "127.0.0.1");
+    ix::HttpServer server(0, "127.0.0.1");
     server.setOnConnectionCallback([](ix::HttpRequestPtr, std::shared_ptr<ix::ConnectionState>)
                                    { return std::make_shared<ix::HttpResponse>(200, "OK"); });
     REQUIRE(server.listen().first);
@@ -165,7 +164,7 @@ TEST_CASE("Active HTTP cancellation survives redirects", "[http][async]")
     auto requestArrived = arrived.get_future();
     // This gate outlives server workers; the separate release guard below opens it before shutdown.
     ReleaseGate responseGate;
-    ix::HttpServer server(ix::getFreePort(), "127.0.0.1");
+    ix::HttpServer server(0, "127.0.0.1");
     auto resume = responseGate.ready;
     server.setLogCallback([](ix::LogLevel, const std::string&) { });
     server.setOnConnectionCallback(

@@ -8,7 +8,6 @@
 #include <chrono>
 #include <condition_variable>
 #include <future>
-#include <ixwebsocket/IXGetFreePort.h>
 #include <ixwebsocket/IXSocket.h>
 #include <ixwebsocket/IXSocketServer.h>
 #include <ixwebsocket/IXWebSocket.h>
@@ -27,7 +26,7 @@ namespace
         using Script = std::function<bool(ix::Socket&, unsigned, const ix::CancellationRequest&)>;
 
         explicit ReconnectTestServer(const Script& script)
-            : SocketServer(ix::getFreePort(), "127.0.0.1")
+            : SocketServer(0, "127.0.0.1")
             , _script(script)
         {
         }

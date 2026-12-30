@@ -67,11 +67,10 @@ TEST_CASE("subprotocol", "[websocket_subprotocol]")
 {
     SECTION("Connect to the server")
     {
-        int port = getFreePort();
-        ix::WebSocketServer server(port);
+        ix::WebSocketServer server(0);
 
         std::string subProtocols;
-        startServer(server, subProtocols);
+        REQUIRE(startServer(server, subProtocols));
 
         std::atomic<bool> connected(false);
         ix::WebSocket webSocket;
@@ -90,7 +89,7 @@ TEST_CASE("subprotocol", "[websocket_subprotocol]")
 
         std::string url;
         std::stringstream ss;
-        ss << "ws://127.0.0.1:" << port;
+        ss << "ws://127.0.0.1:" << server.getPort();
         url = ss.str();
 
         webSocket.setUrl(url);

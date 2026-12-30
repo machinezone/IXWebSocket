@@ -35,8 +35,7 @@ TEST_CASE("IPv6")
 
     SECTION("Listening on ::1 works with AF_INET6 works")
     {
-        int port = getFreePort();
-        ix::WebSocketServer server(port,
+        ix::WebSocketServer server(0,
                                    "::1",
                                    SocketServer::kDefaultTcpBacklog,
                                    SocketServer::kDefaultMaxConnections,
@@ -51,8 +50,7 @@ TEST_CASE("IPv6")
 
     SECTION("Client connects to server via [::1]:port notation")
     {
-        int port = getFreePort();
-        ix::WebSocketServer server(port,
+        ix::WebSocketServer server(0,
                                    "::1",
                                    SocketServer::kDefaultTcpBacklog,
                                    SocketServer::kDefaultMaxConnections,
@@ -69,7 +67,7 @@ TEST_CASE("IPv6")
         server.start();
 
         // Connect using bracketed IPv6 URL notation
-        std::string url = "ws://[::1]:" + std::to_string(port) + "/";
+        std::string url = "ws://[::1]:" + std::to_string(server.getPort()) + "/";
         ix::WebSocket client;
         client.setUrl(url);
 
