@@ -5,7 +5,6 @@
 #include <catch_amalgamated.hpp>
 #include <cstring>
 #include <future>
-#include <ixwebsocket/IXGetFreePort.h>
 #include <ixwebsocket/IXHttpClient.h>
 #include <ixwebsocket/IXHttpServer.h>
 #include <ixwebsocket/IXSocketServer.h>
@@ -22,7 +21,7 @@ namespace
 
     public:
         explicit UploadServer(bool headersOnly = false, bool redirect = false, bool tls = false)
-            : SocketServer(ix::getFreePort(), "127.0.0.1")
+            : SocketServer(0, "127.0.0.1")
             , _headersOnly(headersOnly)
             , _redirect(redirect)
             , _tls(tls)
@@ -105,7 +104,7 @@ namespace
             ix::WebSocketHttpHeaders headers;
         };
         explicit ChunkedUploadServer(bool tls = false, int redirect = 0)
-            : SocketServer(ix::getFreePort(), "127.0.0.1")
+            : SocketServer(0, "127.0.0.1")
             , _tls(tls)
             , _redirect(redirect)
         {

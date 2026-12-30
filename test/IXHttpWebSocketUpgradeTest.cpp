@@ -4,7 +4,6 @@
  */
 #include <catch_amalgamated.hpp>
 #include <future>
-#include <ixwebsocket/IXGetFreePort.h>
 #include <ixwebsocket/IXHttpClient.h>
 #include <ixwebsocket/IXSocketServer.h>
 #include <ixwebsocket/IXWebSocket.h>
@@ -25,7 +24,7 @@ namespace
                                std::string mode = "normal",
                                std::function<void()> beforeAuthReply = {},
                                std::function<void()> beforeUpgradeReply = {})
-            : SocketServer(ix::getFreePort(), "127.0.0.1")
+            : SocketServer(0, "127.0.0.1")
             , _tls(tls)
             , _mode(std::move(mode))
             , _beforeAuthReply(std::move(beforeAuthReply))
@@ -357,7 +356,7 @@ TEST_CASE("Upgrade destination mismatches leave the HTTP connection available", 
     }
     if (mismatch == "port")
     {
-        url = "ws://127.0.0.1:" + std::to_string(ix::getFreePort()) + "/ws";
+        url = "ws://127.0.0.1:" + std::to_string(server.getPort() == 8080 ? 8081 : 8080) + "/ws";
     }
     if (mismatch == "invalid")
     {
