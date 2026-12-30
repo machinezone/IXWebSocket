@@ -12,7 +12,7 @@ It is been used on big mobile video game titles sending and receiving tons of me
  *  Author: Benjamin Sergeant
  *  Copyright (c) 2020 Machine Zone, Inc. All rights reserved.
  *
- *  Super simple standalone example. See ws folder, unittest and doc/usage.md for more.
+ *  Super simple standalone example. See ws/, test/ and docs/usage.md for more examples.
  *
  *  On macOS
  *  $ mkdir -p build ; (cd build ; cmake -DUSE_TLS=1 .. ; make -j ; make install)
