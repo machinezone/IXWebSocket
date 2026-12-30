@@ -6,12 +6,43 @@ on:
   push:
     branches: [ master ]
 
+permissions:
+  contents: read
+
 jobs:
   check-format:
     runs-on: macos-15
     steps:
     - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
     - name: Install clang-format
       run: brew install clang-format
-    - name: Check formatting
+    - name: Check formatting on master
+      if: github.event_name == 'push'
       run: make -f makefile.dev check_format
+    - name: Format pull request
+      if: github.event_name == 'pull_request'
+      id: format
+      run: |
+        make -f makefile.dev format
+        git diff --binary > "$RUNNER_TEMP/clang-format.patch"
+        if test -s "$RUNNER_TEMP/clang-format.patch"; then
+          make -f makefile.dev check_format
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+        fi
+    - name: Save patch in case the PR branch cannot be updated
+      if: steps.format.outputs.changed == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: clang-format
+        path: ${{ runner.temp }}/clang-format.patch
+        if-no-files-found: error
+    # The app can update fork PRs without giving contributor code a write token.
+    - name: Commit formatting to the PR branch
+      if: steps.format.outputs.changed == 'true'
+      uses: autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a
+      with:
+        commit-message: Apply clang-format
+        fail-fast: false
