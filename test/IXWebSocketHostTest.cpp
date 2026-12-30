@@ -13,10 +13,12 @@ using namespace ix;
 
 namespace
 {
-    WebSocketHttpHeaders runTest(WebSocket& webSocket, int port)
+    WebSocketHttpHeaders runTest(WebSocket& webSocket,
+                                 const std::string& host = "",
+                                 bool includePort = false)
     {
         WebSocketHttpHeaders receivedHeaders;
-        WebSocketServer server(port, "127.0.0.1");
+        WebSocketServer server(0, "127.0.0.1");
         server.setOnClientMessageCallback(
             [&](std::shared_ptr<ConnectionState>, WebSocket&, const WebSocketMessagePtr& msg)
             {
@@ -26,6 +28,12 @@ namespace
                 }
             });
         REQUIRE(server.listen().first);
+        const int port = server.getPort();
+        if (!host.empty())
+        {
+            webSocket.setExtraHeaders(
+                {{"Host", includePort ? host + ":" + std::to_string(port) : host}});
+        }
         server.start();
 
         std::atomic<bool> connected {false};
@@ -58,45 +66,34 @@ namespace
         REQUIRE(receivedHeaders.at("Sec-WebSocket-Protocol") == "json,msgpack");
         return receivedHeaders;
     }
-
-    void runTest(int port, const WebSocketHttpHeaders& headers)
-    {
-        WebSocket webSocket;
-        webSocket.setExtraHeaders(headers);
-        runTest(webSocket, port);
-    }
 } // namespace
 
 TEST_CASE("host", "[websocket_host]")
 {
+    WebSocket client;
     SECTION("Connect to the server, standard host header")
     {
-        int port = getFreePort();
-        runTest(port, {});
+        runTest(client);
     }
 
     SECTION("Connect to the server, specific host a.b.c.d:port header")
     {
-        int port = getFreePort();
-        runTest(port, {{"Host", "127.0.0.1:" + std::to_string(port)}});
+        runTest(client, "127.0.0.1", true);
     }
 
     SECTION("Connect to the server, specific host localhost:port header")
     {
-        int port = getFreePort();
-        runTest(port, {{"Host", "localhost:" + std::to_string(port)}});
+        runTest(client, "localhost", true);
     }
 
     SECTION("Connect to the server, specific host a.b.c.d header")
     {
-        int port = getFreePort();
-        runTest(port, {{"Host", "127.0.0.1"}});
+        runTest(client, "127.0.0.1");
     }
 
     SECTION("Connect to the server, specific host localhost header")
     {
-        int port = getFreePort();
-        runTest(port, {{"Host", "localhost"}});
+        runTest(client, "localhost");
     }
 }
 
@@ -116,7 +113,7 @@ TEST_CASE("Optional default handshake headers can be disabled individually", "[w
     }
     WebSocket client;
     client.setDisabledDefaultHeaders(disabled);
-    const auto received = runTest(client, getFreePort());
+    const auto received = runTest(client);
     CHECK(received.count("User-Agent") == (disableUserAgent ? 0 : 1));
     CHECK(received.count("Origin") == (disableOrigin ? 0 : 1));
 }
@@ -127,7 +124,7 @@ TEST_CASE("Disabled default header names are case insensitive", "[websocket_host
                                 std::vector<std::string> {"uSeR-aGeNt", "ORIGIN", "User-Agent"});
     WebSocket client;
     client.setDisabledDefaultHeaders(names);
-    const auto received = runTest(client, getFreePort());
+    const auto received = runTest(client);
     CHECK(received.count("User-Agent") == 0);
     CHECK(received.count("Origin") == 0);
 }
@@ -141,7 +138,7 @@ TEST_CASE("Explicit extra headers take precedence over disabled defaults", "[web
     WebSocket client;
     client.setDisabledDefaultHeaders({"USER-AGENT", "origin", "X-Custom"});
     client.setExtraHeaders({{"user-agent", agent}, {"ORIGIN", origin}, {"X-Custom", ""}});
-    const auto received = runTest(client, getFreePort());
+    const auto received = runTest(client);
     REQUIRE(received.count("User-Agent") == 1);
     REQUIRE(received.count("Origin") == 1);
     REQUIRE(received.count("X-Custom") == 1);
@@ -155,17 +152,17 @@ TEST_CASE("Replacing or clearing disabled defaults takes effect on the next conn
 {
     WebSocket client;
     client.setDisabledDefaultHeaders({"User-Agent", "Origin"});
-    auto received = runTest(client, getFreePort());
+    auto received = runTest(client);
     CHECK(received.count("User-Agent") == 0);
     CHECK(received.count("Origin") == 0);
 
     client.setDisabledDefaultHeaders({"User-Agent"});
-    received = runTest(client, getFreePort());
+    received = runTest(client);
     CHECK(received.count("User-Agent") == 0);
     CHECK(received.count("Origin") == 1);
 
     client.setDisabledDefaultHeaders({});
-    received = runTest(client, getFreePort());
+    received = runTest(client);
     REQUIRE(received.count("User-Agent") == 1);
     REQUIRE(received.count("Origin") == 1);
     CHECK_FALSE(received.at("User-Agent").empty());
@@ -181,9 +178,8 @@ TEST_CASE("Required handshake headers cannot be disabled", "[websocket_host]")
                                       "Sec-WebSocket-Version",
                                       "Sec-WebSocket-Key",
                                       "X-Unknown"});
-    const int port = getFreePort();
-    const auto received = runTest(client, port);
-    CHECK(received.at("Host") == "127.0.0.1:" + std::to_string(port));
+    const auto received = runTest(client);
+    CHECK("ws://" + received.at("Host") == client.getUrl());
     CHECK(received.at("Upgrade") == "websocket");
     CHECK(received.at("Connection") == "Upgrade");
     CHECK(received.at("Sec-WebSocket-Version") == "13");

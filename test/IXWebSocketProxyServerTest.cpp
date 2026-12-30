@@ -7,7 +7,6 @@
 #include <catch_amalgamated.hpp>
 #include <chrono>
 #include <condition_variable>
-#include <ixwebsocket/IXGetFreePort.h>
 #include <ixwebsocket/IXWebSocketProxyServer.h>
 #include <ixwebsocket/IXWebSocketServer.h>
 #include <mutex>
@@ -49,7 +48,7 @@ namespace
     {
     public:
         explicit ObservedProxy(States& states)
-            : WebSocketServer(ix::getFreePort(), "127.0.0.1")
+            : WebSocketServer(0, "127.0.0.1")
             , _states(states)
         {
         }
@@ -188,7 +187,7 @@ namespace
     {
     public:
         explicit UnavailableOrigin(bool idle)
-            : SocketServer(ix::getFreePort(), "127.0.0.1")
+            : SocketServer(0, "127.0.0.1")
             , _idle(idle)
         {
         }
@@ -231,7 +230,7 @@ namespace
 TEST_CASE("Proxy sessions are released after downstream disconnect", "[proxy][lifetime]")
 {
     States states;
-    ix::WebSocketServer origin(ix::getFreePort(), "127.0.0.1");
+    ix::WebSocketServer origin(0, "127.0.0.1");
     startOrigin(origin);
     ObservedProxy proxy(states);
     configureProxy(proxy, url(origin));
@@ -255,7 +254,7 @@ TEST_CASE("Proxy sessions are released after downstream disconnect", "[proxy][li
 TEST_CASE("Upstream closure releases the proxy session", "[proxy][lifetime]")
 {
     States states;
-    ix::WebSocketServer origin(ix::getFreePort(), "127.0.0.1");
+    ix::WebSocketServer origin(0, "127.0.0.1");
     startOrigin(origin);
     ObservedProxy proxy(states);
     configureProxy(proxy, url(origin));
@@ -276,7 +275,7 @@ TEST_CASE("Upstream closure releases the proxy session", "[proxy][lifetime]")
 TEST_CASE("Stopping a proxy releases live sessions", "[proxy][lifetime]")
 {
     States states;
-    ix::WebSocketServer origin(ix::getFreePort(), "127.0.0.1");
+    ix::WebSocketServer origin(0, "127.0.0.1");
     startOrigin(origin);
     ObservedProxy proxy(states);
     configureProxy(proxy, url(origin));

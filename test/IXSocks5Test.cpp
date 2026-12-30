@@ -6,7 +6,6 @@
 #include <catch_amalgamated.hpp>
 #include <chrono>
 #include <future>
-#include <ixwebsocket/IXGetFreePort.h>
 #include <ixwebsocket/IXHttpClient.h>
 #include <ixwebsocket/IXHttpServer.h>
 #include <ixwebsocket/IXSocketFactory.h>
@@ -47,7 +46,7 @@ namespace
             std::string password;
         };
         explicit SocksProxy(Reply reply = Reply::IPv4, bool auth = false, bool tunnel = false)
-            : SocketServer(ix::getFreePort(), "127.0.0.1")
+            : SocketServer(0, "127.0.0.1")
             , _reply(reply)
             , _auth(auth)
             , _tunnel(tunnel)
@@ -483,7 +482,7 @@ TEST_CASE("HTTP and HTTPS retain the origin identity through SOCKS5", "[socks5][
         return;
     }
     bool auth = GENERATE(false, true);
-    ix::HttpServer origin(ix::getFreePort(), "127.0.0.1");
+    ix::HttpServer origin(0, "127.0.0.1");
     configureTLS(origin, secure);
     origin.setOnConnectionCallback(
         [](ix::HttpRequestPtr request, std::shared_ptr<ix::ConnectionState>)
@@ -525,7 +524,7 @@ TEST_CASE("WebSocket reconnects through the configured SOCKS5 proxy", "[socks5][
         return;
     }
     bool auth = GENERATE(false, true);
-    ix::HttpServer origin(ix::getFreePort(), "127.0.0.1");
+    ix::HttpServer origin(0, "127.0.0.1");
     configureTLS(origin, secure);
     origin.setOnClientMessageCallback(
         [](std::shared_ptr<ix::ConnectionState>,
@@ -588,7 +587,7 @@ TEST_CASE("Rejected SOCKS5 tunnels never fall back to a direct connection", "[so
         return;
     }
     std::atomic<unsigned> requests {0};
-    ix::HttpServer origin(ix::getFreePort(), "127.0.0.1");
+    ix::HttpServer origin(0, "127.0.0.1");
     configureTLS(origin, secure);
 #ifdef IX_SOCKS_TEST_CERTS
     if (secure)
@@ -630,7 +629,7 @@ TEST_CASE("Rejected SOCKS5 tunnels never fall back to a direct connection", "[so
 #if defined(IX_SOCKS_TEST_CERTS) && !defined(IXWEBSOCKET_USE_NETWORK_FRAMEWORK)
 TEST_CASE("TLS through SOCKS5 still rejects the wrong destination certificate", "[socks5][tls]")
 {
-    ix::HttpServer origin(ix::getFreePort(), "127.0.0.1");
+    ix::HttpServer origin(0, "127.0.0.1");
     configureTLS(origin, true);
     origin.setOnConnectionCallback([](ix::HttpRequestPtr, std::shared_ptr<ix::ConnectionState>)
                                    { return std::make_shared<ix::HttpResponse>(200, "OK"); });

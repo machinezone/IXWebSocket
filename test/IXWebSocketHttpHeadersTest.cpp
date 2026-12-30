@@ -9,7 +9,6 @@
 #include <chrono>
 #include <cstring>
 #include <future>
-#include <ixwebsocket/IXGetFreePort.h>
 #include <ixwebsocket/IXHttp.h>
 #include <ixwebsocket/IXSocket.h>
 #include <ixwebsocket/IXWebSocket.h>
@@ -55,7 +54,7 @@ namespace
     {
     public:
         explicit RejectedHandshakeServer(const ix::HttpResponsePtr& response)
-            : ix::WebSocketServer(ix::getFreePort(), "127.0.0.1")
+            : ix::WebSocketServer(0, "127.0.0.1")
             , _response(response)
         {
         }

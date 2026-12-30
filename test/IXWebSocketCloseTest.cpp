@@ -222,8 +222,7 @@ TEST_CASE("Websocket_client_close_default", "[close]")
     {
         ix::setupWebSocketTrafficTrackerCallback();
 
-        int port = getFreePort();
-        ix::WebSocketServer server(port);
+        ix::WebSocketServer server(0);
 
         uint16_t serverReceivedCloseCode(0);
         bool serverReceivedCloseRemote(false);
@@ -237,7 +236,7 @@ TEST_CASE("Websocket_client_close_default", "[close]")
                             mutexWrite));
 
         std::string session = ix::generateSessionId();
-        WebSocketClient webSocketClient(port);
+        WebSocketClient webSocketClient(server.getPort());
 
         webSocketClient.start();
 
@@ -288,8 +287,7 @@ TEST_CASE("Websocket_client_close_params_given", "[close]")
     {
         ix::setupWebSocketTrafficTrackerCallback();
 
-        int port = getFreePort();
-        ix::WebSocketServer server(port);
+        ix::WebSocketServer server(0);
 
         uint16_t serverReceivedCloseCode(0);
         bool serverReceivedCloseRemote(false);
@@ -303,7 +301,7 @@ TEST_CASE("Websocket_client_close_params_given", "[close]")
                             mutexWrite));
 
         std::string session = ix::generateSessionId();
-        WebSocketClient webSocketClient(port);
+        WebSocketClient webSocketClient(server.getPort());
 
         webSocketClient.start();
 
@@ -353,8 +351,7 @@ TEST_CASE("Websocket_server_close", "[close]")
     {
         ix::setupWebSocketTrafficTrackerCallback();
 
-        int port = getFreePort();
-        ix::WebSocketServer server(port);
+        ix::WebSocketServer server(0);
 
         uint16_t serverReceivedCloseCode(0);
         bool serverReceivedCloseRemote(false);
@@ -368,7 +365,7 @@ TEST_CASE("Websocket_server_close", "[close]")
                             mutexWrite));
 
         std::string session = ix::generateSessionId();
-        WebSocketClient webSocketClient(port);
+        WebSocketClient webSocketClient(server.getPort());
 
         webSocketClient.start();
 
@@ -418,8 +415,7 @@ TEST_CASE("Websocket_server_close_immediatly", "[close]")
     {
         ix::setupWebSocketTrafficTrackerCallback();
 
-        int port = getFreePort();
-        ix::WebSocketServer server(port);
+        ix::WebSocketServer server(0);
 
         uint16_t serverReceivedCloseCode(0);
         bool serverReceivedCloseRemote(false);
@@ -433,7 +429,7 @@ TEST_CASE("Websocket_server_close_immediatly", "[close]")
                             mutexWrite));
 
         std::string session = ix::generateSessionId();
-        WebSocketClient webSocketClient(port);
+        WebSocketClient webSocketClient(server.getPort());
 
         webSocketClient.start();
 

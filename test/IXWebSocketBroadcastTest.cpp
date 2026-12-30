@@ -245,8 +245,7 @@ TEST_CASE("Websocket_broadcast_server", "[websocket_server]")
 {
     SECTION("Connect to the server, do not send anything. Should timeout and return 400")
     {
-        int port = getFreePort();
-        ix::WebSocketServer server(port);
+        ix::WebSocketServer server(0);
         std::string connectionId;
         REQUIRE(startServer(server, connectionId));
 
@@ -255,7 +254,8 @@ TEST_CASE("Websocket_broadcast_server", "[websocket_server]")
         for (int i = 0; i < 10; ++i)
         {
             std::string user("user_" + std::to_string(i));
-            chatClients.push_back(std::make_shared<WebSocketBroadcastChat>(user, session, port));
+            chatClients.push_back(
+                std::make_shared<WebSocketBroadcastChat>(user, session, server.getPort()));
             chatClients[i]->start();
             ix::msleep(50);
         }

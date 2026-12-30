@@ -234,8 +234,7 @@ TEST_CASE("socket", "[socket]")
             "header. Should return 400")
     {
         // Start a server first which we'll hit with our socket code
-        int port = getFreePort();
-        ix::WebSocketServer server(port);
+        ix::WebSocketServer server(0);
         REQUIRE(startWebSocketEchoServer(server));
 
         std::string errMsg;
@@ -253,6 +252,6 @@ TEST_CASE("socket", "[socket]")
         int expectedStatus = 400;
         int timeoutSecs = 3;
 
-        testSocket(host, port, request, socket, expectedStatus, timeoutSecs);
+        testSocket(host, server.getPort(), request, socket, expectedStatus, timeoutSecs);
     }
 }
