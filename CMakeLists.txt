@@ -324,7 +324,11 @@ set(IXWEBSOCKET_PC_REQUIRES_PRIVATE "")
 if (USE_ZLIB)
   find_package(ZLIB REQUIRED)
   # The public codec header contains z_stream and includes zlib.h.
-  target_link_libraries(ixwebsocket PUBLIC ZLIB::ZLIB)
+  if (ZLIB_BUILD_SHARED)
+      target_link_libraries(ixwebsocket PUBLIC ZLIB::ZLIB)
+  else()
+      target_link_libraries(ixwebsocket PUBLIC ZLIB::ZLIBSTATIC)
+  endif()
   set(IXWEBSOCKET_PC_REQUIRES_PRIVATE zlib)
 
   target_compile_definitions(ixwebsocket PUBLIC IXWEBSOCKET_USE_ZLIB)
