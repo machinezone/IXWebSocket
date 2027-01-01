@@ -312,6 +312,7 @@ if (USE_TLS)
 endif()
 
 option(USE_ZLIB "Enable zlib support" TRUE)
+option(USE_ZLIB_STATIC "Use static version of ZLIB" OFF)
 
 # Record the installed codec layout independently of consumer compile definitions.
 set(IXWEBSOCKET_CODEC_USE_ZLIB "${USE_ZLIB}")
@@ -324,7 +325,11 @@ set(IXWEBSOCKET_PC_REQUIRES_PRIVATE "")
 if (USE_ZLIB)
   find_package(ZLIB REQUIRED)
   # The public codec header contains z_stream and includes zlib.h.
-  target_link_libraries(ixwebsocket PUBLIC ZLIB::ZLIB)
+  if (USE_ZLIB_STATIC)
+      target_link_libraries(ixwebsocket PUBLIC ZLIB::ZLIBSTATIC)
+  else()
+      target_link_libraries(ixwebsocket PUBLIC ZLIB::ZLIB)
+  endif()
   set(IXWEBSOCKET_PC_REQUIRES_PRIVATE zlib)
 
   target_compile_definitions(ixwebsocket PUBLIC IXWEBSOCKET_USE_ZLIB)
